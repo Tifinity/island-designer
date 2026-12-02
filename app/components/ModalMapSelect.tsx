@@ -4,6 +4,7 @@ import paper from 'paper';
 import {Box, Button, Image, Flex, Grid, Heading, Text} from '@theme-ui/components'
 import i18next from 'i18next';
 import { colors } from '../colors';
+import { originalEditorUrl } from '../constants';
 import { showToast } from '../ui/toast';
 import './modal.scss';
 import { LayoutType, Layout, baseMapLayouts } from './islandLayouts';
@@ -903,6 +904,11 @@ function EntryPointStep() {
   return (
     <>
       <Heading m={2} sx={{textAlign: 'center'}}>{i18next.t('create_new_map')}</Heading>
+      <Box sx={{ textAlign: 'center' }}>
+        <a href={originalEditorUrl} target="_blank" rel="noopener noreferrer" style={{ color: colors.text.cssColor }}>
+          {i18next.t('original_editor')}
+        </a>
+      </Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 3, px: 0 }}>
         <Flex sx={{flexDirection: ['column', 'row'], flexWrap: 'wrap', justifyContent: 'center', alignItems: ['center', 'flex-start'], maxWidth: 650}}>
           <EntryButton

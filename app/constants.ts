@@ -5,3 +5,4 @@ export const verticalDivisions = 16;
 export const verticalRatio = 1; // 0.767;
 
 export const imgPath = 'static/img/';
+export const originalEditorUrl = 'https://eugeneration.github.io/HappyIslandDesigner/';

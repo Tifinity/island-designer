@@ -1,4 +1,5 @@
 const ko = {
+    original_editor: "원본 도구",
     region_edit: "영역 편집",
     region_move: "이동",
     region_copy: "복사",

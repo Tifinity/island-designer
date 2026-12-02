@@ -1,4 +1,5 @@
 const esES = {
+    original_editor: "Editor original",
     region_edit: "Editar área",
     region_move: "Mover",
     region_copy: "Copiar",

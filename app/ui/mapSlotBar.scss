@@ -15,6 +15,20 @@
   &[hidden] { display: none; }
   span { padding-inline: 4px; }
 
+  a {
+    min-width: 0;
+    padding: 7px 6px;
+    border-radius: 10px;
+    color: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-underline-offset: 2px;
+
+    &:hover { background: #eee7ce; }
+    &:focus-visible { outline: 2px solid #385a3f; }
+  }
+
   button {
     min-width: 34px;
     min-height: 32px;
@@ -29,5 +43,17 @@
     &[aria-pressed='true'] { background: #f7dc73; }
     &:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #9d8540; }
     &:focus-visible { outline: 2px solid #385a3f; }
+  }
+}
+
+@media (max-width: 480px) {
+  .map-slot-bar {
+    max-width: calc(100vw - 156px);
+    gap: 2px;
+    padding-inline: 4px;
+
+    span { display: none; }
+    button { min-width: 24px; padding-inline: 2px; }
+    a { padding-inline: 4px; font-size: 12px; }
   }
 }

@@ -1,4 +1,5 @@
 const en = {
+    original_editor: "Original tool",
     region_edit: "Area edit",
     region_move: "Move",
     region_copy: "Copy",

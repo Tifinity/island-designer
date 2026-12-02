@@ -1,5 +1,6 @@
 import i18next from 'i18next';
 
+import { originalEditorUrl } from '../constants';
 import { emitter } from '../emitter';
 import { switchMapSlot } from '../load';
 import { getActiveMapSlot, mapSlots, readMapSlot } from '../mapSlots';
@@ -36,8 +37,15 @@ export function initMapSlotBar() {
     return button;
   });
 
+  const original = document.createElement('a');
+  original.href = originalEditorUrl;
+  original.target = '_blank';
+  original.rel = 'noopener noreferrer';
+  bar.append(original);
+
   function render() {
     label.textContent = i18next.t('map_slots');
+    original.textContent = i18next.t('original_editor');
     bar.setAttribute('aria-label', label.textContent);
     bar.hidden = !mapReady || !isEditorUiVisible();
     mapSlots.forEach((slot) => {

@@ -1,4 +1,5 @@
 const ja = {
+    original_editor: "元のツール",
     region_edit: "範囲編集",
     region_move: "移動",
     region_copy: "コピー",

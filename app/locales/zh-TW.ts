@@ -1,4 +1,5 @@
 const zhTW = {
+    original_editor: "原版工具",
     region_edit: "區域編輯",
     region_move: "移動",
     region_copy: "複製",

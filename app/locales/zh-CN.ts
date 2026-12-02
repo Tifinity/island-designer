@@ -1,4 +1,5 @@
 const zhCN = {
+    original_editor: "原版工具",
     region_edit: "区域编辑",
     region_move: "移动",
     region_copy: "复制",

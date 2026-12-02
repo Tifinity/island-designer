@@ -1,4 +1,5 @@
 const de = {
+    original_editor: "Original",
     region_edit: "Bereich bearbeiten",
     region_move: "Verschieben",
     region_copy: "Kopieren",

@@ -1,4 +1,5 @@
 const fr = {
+    original_editor: "Outil original",
     region_edit: "Modifier une zone",
     region_move: "Déplacer",
     region_copy: "Copier",

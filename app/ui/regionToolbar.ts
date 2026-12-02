@@ -52,6 +52,7 @@ function showSelectionHint() {
 }
 
 function updateControls() {
+  toolbar.classList.toggle('region-toolbar--active', active);
   toggle.textContent = i18next.t('region_edit');
   toggle.setAttribute('aria-pressed', String(active));
   move.textContent = i18next.t('region_move');
@@ -259,7 +260,7 @@ export function finishRegionDrag(event: paper.MouseEvent) {
   }
 }
 
-export function initRegionToolbar() {
+export function initRegionToolbar(dock: HTMLElement) {
   toolbar = document.createElement('section');
   toolbar.className = 'region-toolbar';
   toolbar.hidden = true;
@@ -284,7 +285,7 @@ export function initRegionToolbar() {
   hint.className = 'region-toolbar__hint';
   hint.setAttribute('aria-live', 'polite');
   toolbar.append(actions, hint, blueprintPanel.element);
-  document.getElementById('app')?.appendChild(toolbar);
+  dock.append(toolbar);
 
   const makeOutline = (fill: string, stroke: string) => {
     const item = new paper.Path.Rectangle({ rectangle: [0, 0, 1, 1], insert: false });

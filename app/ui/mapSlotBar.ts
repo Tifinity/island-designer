@@ -8,7 +8,7 @@ import { isEditorUiVisible } from './leftMenu';
 import { showToast } from './toast';
 import './mapSlotBar.scss';
 
-export function initMapSlotBar() {
+export function initMapSlotBar(dock: HTMLElement) {
   const bar = document.createElement('nav');
   bar.className = 'map-slot-bar';
   const label = document.createElement('span');
@@ -38,16 +38,18 @@ export function initMapSlotBar() {
   });
 
   const original = document.createElement('a');
+  original.className = 'original-tool-link';
   original.href = originalEditorUrl;
   original.target = '_blank';
   original.rel = 'noopener noreferrer';
-  bar.append(original);
+  document.getElementById('app')?.append(original);
 
   function render() {
     label.textContent = i18next.t('map_slots');
     original.textContent = i18next.t('original_editor');
     bar.setAttribute('aria-label', label.textContent);
     bar.hidden = !mapReady || !isEditorUiVisible();
+    original.hidden = bar.hidden;
     mapSlots.forEach((slot) => {
       const button = buttons[slot];
       const number = slot + 1;
@@ -61,7 +63,7 @@ export function initMapSlotBar() {
     });
   }
 
-  document.getElementById('app')?.append(bar);
+  dock.append(bar);
   emitter.on('mapLoaded', () => { mapReady = true; render(); });
   emitter.on('mapSlotsChanged', render);
   emitter.on('editorUiChanged', render);

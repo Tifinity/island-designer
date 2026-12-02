@@ -257,8 +257,11 @@ export function drawer() {
 
   layers.mapLayer.activate();
 
-  initRegionToolbar();
-  initMapSlotBar();
+  const rightDock = document.createElement('div');
+  rightDock.className = 'editor-right-dock';
+  document.getElementById('app')?.append(rightDock);
+  initMapSlotBar(rightDock);
+  initRegionToolbar(rightDock);
 
   // Load remaining sprites after first map load (map object sprites
   // are already in-flight via createObjectAsync's per-item loading)

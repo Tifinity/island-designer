@@ -207,6 +207,7 @@ export function showMainMenu(isShown: boolean) {
   }
   mainMenu.tweenTo({ opacity: isShown ? 1 : 0 }, 200);
   mainMenu.locked = !isShown;
+  emitter.emit('editorUiChanged');
   if (!isShown) {
     showPendingSaveTutorial();
   }

@@ -1,4 +1,12 @@
 const en = {
+    region_edit: "Area edit",
+    region_move: "Move",
+    region_copy: "Copy",
+    region_clear: "Clear selection",
+    region_draw_box: "Drag across the map to select an area.",
+    region_drag_to_move: "Drag inside the {{width}} × {{height}} selection to move it.",
+    region_drag_to_copy: "Drag inside the {{width}} × {{height}} selection to copy it.",
+    region_outside: "Keep the entire area and its objects inside the map.",
     // Existing keys
     hotkey: 'Hotkeys',
     hotkey_tips1: 'space+drag\n'+

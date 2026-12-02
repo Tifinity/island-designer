@@ -18,6 +18,7 @@ import { toggleGrid } from './grid';
 import { redo, undo, state } from './state';
 import { toggleTracingOverlayVisible } from './ui/tracingOverlay';
 import { modals } from './ui/modal';
+import { cancelRegionDrag, clearRegionSelection } from './ui/regionToolbar';
 
 export const keys = {
   isSpaceDown: false,
@@ -45,6 +46,7 @@ export function onKeyDown(event) {
   switch (event.key) {
     case 'space':
       keys.isSpaceDown = true;
+      cancelRegionDrag();
       break;
     case '1':
       if (!isV2Map()) {
@@ -120,6 +122,7 @@ export function onKeyDown(event) {
       toolState.deleteSelection();
       break;
     case 'escape': {
+      if (clearRegionSelection()) break;
       const isMainMenuShown = mainMenu && mainMenu.data.isShown();
       if (isMainMenuShown) {
         showMainMenu(false);

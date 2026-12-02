@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://eugeneration.github.io/HappyIslandDesigner/sitemap.xml
+Sitemap: https://tifinity.github.io/island-designer/sitemap.xml

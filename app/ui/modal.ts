@@ -108,6 +108,7 @@ export function renderModal(
         modal.tweenTo({opacity: targetOpacity}, 200);
       modal.locked = !show;
     });
+    emitter.emit('editorUiChanged');
   }
 
   return group;

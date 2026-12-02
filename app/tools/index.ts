@@ -34,6 +34,7 @@ import { startDraw, draw, endDraw } from '../paint';
 import { enterEdgeEditMode, exitEdgeEditMode, isEdgeEditModeActive } from '../ui/edgeTileEditor';
 import { setEdgeTilesInteractive, getInnerDrawableBounds } from '../ui/edgeTiles';
 import { trackMiscAction, trackObjectPlacement } from '../analytics';
+import { startRegionDrag, updateRegionDrag, finishRegionDrag } from '../ui/regionToolbar';
 
 const toolPrefix = 'tool-';
 
@@ -45,7 +46,7 @@ function isOutOfIslandBounds(event): boolean {
 
 class BaseToolCategoryDefinition {
   onSelect(subclass, isSelected, isReselected) {
-    subclass.icon.data.select(isSelected);
+    subclass.icon?.data.select(isSelected);
 
     if (isReselected) {
       this.toggleMenu(subclass);
@@ -558,6 +559,23 @@ export function initTools() {
       yPos: 360,
     });
 
+  toolCategoryDefinition.region = {
+    base: baseToolCategoryDefinition,
+    type: 'region',
+    defaultModifiers: {},
+    onSelect(isSelected, isReselected) {
+      this.base.onSelect(this, isSelected, isReselected);
+    },
+    onMouseMove(event) {
+      this.base.onMouseMove(this, event);
+    },
+    onMouseDown: startRegionDrag,
+    onMouseDrag: updateRegionDrag,
+    onMouseUp: finishRegionDrag,
+    onKeyDown() {},
+    enablePreview() {},
+  };
+
   // Edge tool - only for V2 maps
   toolCategoryDefinition.edge = {
     base: baseToolCategoryDefinition,
@@ -652,10 +670,7 @@ export function initTools() {
       def.base.updateTool(def, prevToolData, nextToolData, isToolTypeSwitch);
     };
 
-    // Handle edge tool specially - uses programmatic icon
-    if (toolType === 'edge') {
-      return; // Skip, will be added separately below
-    }
+    if (!def.icon) return;
 
     const tool = new paper.Raster(`${imgPath + toolPrefix + def.icon}.png`);
 

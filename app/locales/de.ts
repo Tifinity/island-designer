@@ -1,4 +1,12 @@
 const de = {
+    region_edit: "Bereich bearbeiten",
+    region_move: "Verschieben",
+    region_copy: "Kopieren",
+    region_clear: "Auswahl aufheben",
+    region_draw_box: "Ziehe über die Karte, um einen Bereich auszuwählen.",
+    region_drag_to_move: "Ziehe innerhalb der Auswahl von {{width}} × {{height}}, um sie zu verschieben.",
+    region_drag_to_copy: "Ziehe innerhalb der Auswahl von {{width}} × {{height}}, um sie zu kopieren.",
+    region_outside: "Der gesamte Bereich und seine Objekte müssen innerhalb der Karte bleiben.",
     hotkey: 'Tastenkürzel',
     hotkey_tips1: 'Leertaste+Ziehen\n'+
         'Alt+Scrollen\n'+

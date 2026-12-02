@@ -1,4 +1,12 @@
 const ja = {
+    region_edit: "範囲編集",
+    region_move: "移動",
+    region_copy: "コピー",
+    region_clear: "選択を解除",
+    region_draw_box: "マップ上でドラッグして範囲を選択します。",
+    region_drag_to_move: "{{width}} × {{height}} の選択範囲内をドラッグして移動します。",
+    region_drag_to_copy: "{{width}} × {{height}} の選択範囲内をドラッグしてコピーします。",
+    region_outside: "選択範囲とオブジェクト全体をマップ内に収めてください。",
     hotkey: 'ホットキー',
     hotkey_tips1: 'space+ドラッグ\n'+
         'alt+スクロール\n'+

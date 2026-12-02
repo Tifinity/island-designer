@@ -144,6 +144,7 @@ export function applyCreateObject(isCreate, createCommand) {
   } else {
     const { id } = createCommand.data;
     const object = state.objects[id];
+    if (toolState.selected[id]) toolState.deselectObject(object);
     object.remove();
     delete state.objects[id];
   }

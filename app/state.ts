@@ -5,7 +5,8 @@ import { autosaveMap } from './save';
 import objectIsEmpty from './helpers/objectIsEmpty';
 import { setEdgeTilesFromAssetIndices } from './ui/edgeTiles';
 import { setMapVersion } from './mapState';
-import { clearWaterfall } from './waterfall';
+import { clearWaterfall, markWaterfallDirty } from './waterfall';
+import type { RegionPaths } from './regionEdit';
 import { trackUndoRedo } from './analytics';
 
 /* eslint-disable default-case */
@@ -80,6 +81,23 @@ export function applyCommand(command, isApply: boolean) {
     case 'draw':
       applyDiff(isApply, command.data);
       break;
+    case 'region': {
+      const paths: RegionPaths = command.paths;
+      Object.entries(paths).forEach(([key, { before, after }]) => {
+        const current = state.drawing[key];
+        const replacement = (isApply ? after : before).clone({ insert: false }) as paper.PathItem;
+        replacement.style = current.style;
+        replacement.opacity = current.opacity;
+        replacement.locked = true;
+        replacement.insertAbove(current);
+        current.remove();
+        state.drawing[key] = replacement;
+      });
+      const objects = isApply ? command.objects : command.objects.slice().reverse();
+      objects.forEach((objectCommand) => applyCommand(objectCommand, isApply));
+      markWaterfallDirty();
+      break;
+    }
     case 'object':
       switch (command.action) {
         case 'create':
@@ -105,6 +123,7 @@ export function undo() {
   if (canUndo()) {
     applyCommand(state.history[state.index], false);
     state.index -= 1;
+    autosaveTrigger();
     emitter.emit('historyUpdate', 'undo');
     trackUndoRedo('undo');
   } else {
@@ -116,6 +135,7 @@ export function redo() {
   if (canRedo()) {
     state.index += 1;
     applyCommand(state.history[state.index], true);
+    autosaveTrigger();
     emitter.emit('historyUpdate', 'redo');
     trackUndoRedo('redo');
   } else {

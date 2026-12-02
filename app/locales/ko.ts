@@ -1,4 +1,12 @@
 const ko = {
+    region_edit: "영역 편집",
+    region_move: "이동",
+    region_copy: "복사",
+    region_clear: "선택 해제",
+    region_draw_box: "지도에서 드래그하여 영역을 선택하세요.",
+    region_drag_to_move: "{{width}} × {{height}} 선택 영역 안에서 드래그하여 이동하세요.",
+    region_drag_to_copy: "{{width}} × {{height}} 선택 영역 안에서 드래그하여 복사하세요.",
+    region_outside: "선택 영역과 모든 물체를 지도 안에 놓으세요.",
     hotkey: '단축키',
     hotkey_tips1: 'space+드래그\n'+
         'alt+스크롤\n'+

@@ -1,7 +1,6 @@
 # Happy Island Designer
 
-Create your own at:
-https://eugeneration.github.io/HappyIslandDesigner/
+[Open the editor](https://tifinity.github.io/island-designer/). This edition adds area editing to the MIT-licensed [Happy Island Designer project](https://github.com/eugeneration/HappyIslandDesigner).
 
 Report bugs in the Issues tab or on the [Discord](https://discord.gg/EtaqD5H)
 
@@ -18,6 +17,17 @@ Report bugs in the Issues tab or on the [Discord](https://discord.gg/EtaqD5H)
 * Brush size selector
 * Line toggle buttons
 * Mobile - pinch to zoom and two finger swipe to scroll
+* Select a rectangular area and move or copy its terrain, paths, and objects together
+
+### Area editing
+
+1. Open a map and click **Area edit** at the top of the editor.
+2. Drag across the map to select a rectangle. Objects are included when the center of their footprint is inside the selection.
+3. Choose **Move** or **Copy** and drag from inside the selection. Release to place it. The preview snaps to whole tiles, and the entire selection must fit inside the map.
+
+Each placement has one undo step. The destination terrain and paths are replaced, and objects already there are kept. A move clears the source terrain and paths, keeping the underlying grass on V2 maps. V2 coastline tiles stay in place.
+
+Run `python3 -m http.server 8788 --bind 127.0.0.1` from this directory to open the bundled editor at [localhost:8788](http://localhost:8788/).
 
 ### Hotkeys
 

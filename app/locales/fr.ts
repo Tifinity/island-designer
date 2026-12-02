@@ -1,4 +1,12 @@
 const fr = {
+    region_edit: "Modifier une zone",
+    region_move: "Déplacer",
+    region_copy: "Copier",
+    region_clear: "Effacer la sélection",
+    region_draw_box: "Faites glisser sur la carte pour sélectionner une zone.",
+    region_drag_to_move: "Faites glisser dans la sélection de {{width}} × {{height}} pour la déplacer.",
+    region_drag_to_copy: "Faites glisser dans la sélection de {{width}} × {{height}} pour la copier.",
+    region_outside: "Gardez toute la zone et ses objets dans les limites de la carte.",
     hotkey: 'Raccourcis clavier',
     hotkey_tips1: 'espace+glisser\n'+
         'alt+molette\n'+

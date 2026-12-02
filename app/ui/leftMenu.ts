@@ -4,6 +4,7 @@ import { showHelpMenu } from './help';
 import { createButton } from './createButton';
 import { imgPath } from '../constants';
 import { layers } from '../layers';
+import { emitter } from '../emitter';
 import { toolCategoryDefinition } from '../tools';
 
 let leftToolMenuPosition: paper.Point;
@@ -66,10 +67,16 @@ export function hideLeftMenu(): void {
   Object.values(toolCategoryDefinition).forEach((cat: any) => {
     if (cat.openMenu && cat.iconMenu) cat.openMenu(false);
   });
+  emitter.emit('editorUiChanged');
 }
 
 export function showLeftMenu(): void {
   if (leftToolMenu) leftToolMenu.visible = true;
+  emitter.emit('editorUiChanged');
+}
+
+export function isLeftMenuVisible(): boolean {
+  return leftToolMenu?.visible ?? false;
 }
 
 export function addHelpButton() {

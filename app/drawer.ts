@@ -24,6 +24,7 @@ import { backgroundInit, drawBackground } from './background';
 import { resizeCoordinates } from './resizeCoordinates';
 import { keys } from './keyboard';
 import { initObjectPanel, isPanelClick } from './ui/objectPanel';
+import { initRegionToolbar } from './ui/regionToolbar';
 
 let undoMenuRef: paper.Group | null = null;
 let mainMenuButtonRef: paper.Item | null = null;
@@ -254,6 +255,8 @@ export function drawer() {
   setBrushLineForce(false);
 
   layers.mapLayer.activate();
+
+  initRegionToolbar();
 
   // Load remaining sprites after first map load (map object sprites
   // are already in-flight via createObjectAsync's per-item loading)

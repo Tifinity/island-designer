@@ -1,4 +1,12 @@
 const zhCN = {
+    region_edit: "区域编辑",
+    region_move: "移动",
+    region_copy: "复制",
+    region_clear: "清除选区",
+    region_draw_box: "在地图上拖动以框选区域。",
+    region_drag_to_move: "拖动 {{width}} × {{height}} 选区内部即可移动。",
+    region_drag_to_copy: "拖动 {{width}} × {{height}} 选区内部即可复制。",
+    region_outside: "请将整个选区及其物件放在地图范围内。",
     hotkey: '快捷键',
     hotkey_tips1: '空格 + 拖拽\n'+
         'alt + 滚轮\n'+

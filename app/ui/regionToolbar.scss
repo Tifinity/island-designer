@@ -1,0 +1,49 @@
+.region-toolbar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 128px);
+  text-align: center;
+  color: #514b3d;
+  font: 600 13px/1.3 system-ui, sans-serif;
+
+  &__actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 16px;
+    background: #f7f3e4;
+    box-shadow: 0 2px 8px #173f3326;
+  }
+
+  button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 12px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed='true'] { background: #f7dc73; }
+    &:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #9d8540; }
+    &:focus-visible { outline: 2px solid #385a3f; outline-offset: -2px; }
+    &:disabled { opacity: .45; cursor: default; }
+  }
+
+  &__hint {
+    width: fit-content;
+    max-width: 100%;
+    margin: 4px auto 0;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #f7f3e4;
+    pointer-events: none;
+  }
+}

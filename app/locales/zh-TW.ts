@@ -1,4 +1,10 @@
 const zhTW = {
+    annotation_title: "區域標註",
+    annotation_note: "備註",
+    annotation_save: "儲存備註",
+    annotation_delete: "刪除標註",
+    annotation_empty: "先框選一塊區域，再填寫備註。",
+    annotation_select_or_draw: "點擊標註選取區域，也可以拖曳重新框選。",
     original_editor: "原版工具",
     region_edit: "區域編輯",
     region_move: "移動",

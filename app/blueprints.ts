@@ -1,5 +1,6 @@
 import paper from 'paper';
 
+import { MapAnnotation, readAnnotations, translateAnnotation } from './annotations';
 import { layerDefinition, getDrawingPriority } from './layerDefinition';
 import { getMapVersion, type MapVersion } from './mapState';
 import { pathDefinition } from './pathDefinition';
@@ -22,6 +23,7 @@ export type Blueprint = {
   mapVersion: MapVersion;
   paths: { key: string; data: string }[];
   objects: BlueprintObject[];
+  annotations?: MapAnnotation[];
 };
 
 const storageKey = 'island-designer:blueprints:v1';
@@ -66,6 +68,9 @@ export function saveBlueprint(name: string, region: Region) {
       const { x, y } = position.subtract(origin);
       return { category, type, x, y };
     }),
+    ...(region.annotations.length ? {
+      annotations: region.annotations.map((annotation) => translateAnnotation(annotation, origin.multiply(-1))),
+    } : {}),
   };
   return writeBlueprints([...readBlueprints(), blueprint]);
 }
@@ -125,5 +130,6 @@ export function restoreBlueprint(blueprint: Blueprint): Region {
       ? [{ data, definition, position: new paper.Point(x, y) }]
       : [];
   });
-  return { bounds, paths, objects };
+  const annotations = readAnnotations(blueprint.annotations, blueprint.width, blueprint.height);
+  return { bounds, paths, objects, annotations };
 }

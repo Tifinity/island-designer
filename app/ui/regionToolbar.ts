@@ -1,16 +1,20 @@
 import i18next from 'i18next';
 import paper from 'paper';
 
+import { annotationBounds, type MapAnnotation } from '../annotations';
 import { colors } from '../colors';
 import { Blueprint, restoreBlueprint } from '../blueprints';
 import { emitter } from '../emitter';
 import { layers } from '../layers';
 import { captureRegion, canPlaceRegion, placeRegion, Region, RegionMode } from '../regionEdit';
+import { state } from '../state';
 import { toolState } from '../tools/state';
 import { getInnerDrawableBounds } from './edgeTiles';
 import { isEditorUiVisible } from './leftMenu';
 import { createObjectPreviewAsync } from './createObject';
 import { createBlueprintPanel } from './blueprintPanel';
+import { createAnnotationPanel } from './annotationPanel';
+import { annotationAt } from './annotationOverlay';
 import { showToast } from './toast';
 import './regionToolbar.scss';
 
@@ -21,14 +25,23 @@ let copy: HTMLButtonElement;
 let clear: HTMLButtonElement;
 let saveBlueprint: HTMLButtonElement;
 let library: HTMLButtonElement;
+let annotationButton: HTMLButtonElement;
 let blueprintPanel: ReturnType<typeof createBlueprintPanel>;
+let annotationPanel: ReturnType<typeof createAnnotationPanel>;
 let hint: HTMLElement;
 let outline: paper.Path;
 let preview: paper.Group;
 let targetOutline: paper.Path;
 let selection: paper.Rectangle | null = null;
+let selectedAnnotationId: string | undefined;
 let mode: RegionMode = 'move';
-let gesture: { start: paper.Point; region?: Region; previous: paper.Rectangle | null } | null = null;
+let gesture: {
+  start: paper.Point;
+  region?: Region;
+  clickedAnnotation?: MapAnnotation;
+  previous: paper.Rectangle | null;
+  previousAnnotationId?: string;
+} | null = null;
 let blueprintPlacement: { region: Region; name: string } | null = null;
 let placingBlueprint = false;
 let previousTool = 'terrain';
@@ -48,7 +61,7 @@ function showSelectionHint() {
     ? i18next.t(mode === 'move' ? 'region_drag_to_move' : 'region_drag_to_copy', {
       width: selection.width, height: selection.height,
     })
-    : i18next.t('region_draw_box'));
+    : i18next.t(state.annotations.length ? 'annotation_select_or_draw' : 'region_draw_box'));
 }
 
 function updateControls() {
@@ -62,7 +75,8 @@ function updateControls() {
   clear.textContent = i18next.t(blueprintPlacement ? 'blueprint_cancel_placement' : 'region_clear');
   saveBlueprint.textContent = i18next.t('blueprint_save_region');
   library.textContent = i18next.t('blueprint_library');
-  move.hidden = copy.hidden = clear.hidden = saveBlueprint.hidden = library.hidden = hint.hidden = !active;
+  annotationButton.textContent = i18next.t('annotation_title');
+  move.hidden = copy.hidden = clear.hidden = saveBlueprint.hidden = library.hidden = annotationButton.hidden = hint.hidden = !active;
   clear.disabled = !selection && !blueprintPlacement;
   saveBlueprint.disabled = !selection;
   showSelectionHint();
@@ -70,17 +84,33 @@ function updateControls() {
 
 function syncRegionToolbar() {
   const hidden = !mapReady || !isEditorUiVisible();
-  if (hidden && !toolbar.hidden) blueprintPanel.close();
+  if (hidden && !toolbar.hidden) closeRegionPanels();
   if (toolbar.hidden !== hidden) toolbar.hidden = hidden;
 }
 
-function showSelection(bounds: paper.Rectangle | null) {
+function showSelection(bounds: paper.Rectangle | null, annotationId?: string) {
   selection = bounds;
+  selectedAnnotationId = annotationId;
   outline.visible = bounds !== null;
   if (bounds) outline.bounds = bounds;
   clear.disabled = !bounds && !blueprintPlacement;
   saveBlueprint.disabled = !bounds;
   showSelectionHint();
+}
+
+function selectAnnotation(annotation: MapAnnotation) {
+  showSelection(annotationBounds(annotation), annotation.id);
+}
+
+function showPlacedSelection(region: Region, offset: paper.Point) {
+  const bounds = new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size);
+  const annotation = [...state.annotations].reverse().find((entry) => annotationBounds(entry).equals(bounds));
+  showSelection(bounds, annotation?.id);
+}
+
+function closeRegionPanels() {
+  blueprintPanel.close();
+  annotationPanel.close();
 }
 
 function resetGesture() {
@@ -98,15 +128,16 @@ export function cancelRegionDrag() {
     return;
   }
   if (!gesture) return;
-  const previous = gesture.previous;
+  const { previous, previousAnnotationId } = gesture;
   resetGesture();
-  showSelection(previous);
+  showSelection(previous, previousAnnotationId);
 }
 
 export function clearRegionSelection() {
-  if (!active || toolbar.hidden || (!selection && !blueprintPlacement)) return false;
+  if (!active || toolbar.hidden) return false;
+  if (!selection && !blueprintPlacement && annotationPanel.element.hidden) return false;
   cancelBlueprintPlacement();
-  blueprintPanel.close();
+  closeRegionPanels();
   resetGesture();
   showSelection(null);
   return true;
@@ -148,6 +179,7 @@ function cancelBlueprintPlacement() {
 }
 
 function startBlueprintPlacement(blueprint: Blueprint) {
+  annotationPanel.close();
   cancelBlueprintPlacement();
   resetGesture();
   try {
@@ -193,13 +225,15 @@ export function startRegionDrag(event: paper.MouseEvent) {
     updateRegionPointer(event);
     return;
   }
-  blueprintPanel.close();
+  closeRegionPanels();
 
-  const isInside = selection?.contains(start);
-  const region = selection && isInside ? captureRegion(selection) : undefined;
-  gesture = { start, region, previous: selection };
+  const clickedAnnotation = annotationAt(start);
+  const fromSelection = selection?.contains(start) ||
+    (clickedAnnotation && clickedAnnotation.id === selectedAnnotationId);
+  const region = selection && fromSelection ? captureRegion(selection) : undefined;
+  gesture = { start, region, clickedAnnotation, previous: selection, previousAnnotationId: selectedAnnotationId };
   if (!region) {
-    showSelection(new paper.Rectangle(cell(start, limits), new paper.Size(1, 1)));
+    if (!clickedAnnotation) showSelection(new paper.Rectangle(cell(start, limits), new paper.Size(1, 1)));
     return;
   }
   initDestinationPreview(region);
@@ -239,18 +273,26 @@ export function finishRegionDrag(event: paper.MouseEvent) {
     }
     placeRegion(region, offset, 'paste');
     cancelBlueprintPlacement();
-    showSelection(new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size));
+    showPlacedSelection(region, offset);
     return;
   }
   if (!gesture) return;
+  const delta = localPoint(event).subtract(gesture.start);
+  const scale = layers.mapOverlayLayer.scaling.multiply(paper.view.scaling);
+  if (gesture.clickedAnnotation && delta.multiply(scale).length <= 4) {
+    const annotation = gesture.clickedAnnotation;
+    resetGesture();
+    selectAnnotation(annotation);
+    return;
+  }
   if (gesture.region) {
-    const { region, start } = gesture;
-    const offset = localPoint(event).subtract(start).round();
+    const { region } = gesture;
+    const offset = delta.round();
     resetGesture();
     if (!canPlaceRegion(region, offset)) {
       setHint(i18next.t('region_outside'));
     } else if (placeRegion(region, offset, mode)) {
-      showSelection(new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size));
+      showPlacedSelection(region, offset);
     } else {
       showSelectionHint();
     }
@@ -279,12 +321,22 @@ export function initRegionToolbar(dock: HTMLElement) {
   copy = button(() => { cancelBlueprintPlacement(); mode = 'copy'; updateControls(); });
   clear = button(clearRegionSelection);
   blueprintPanel = createBlueprintPanel(() => selection && captureRegion(selection), startBlueprintPlacement);
-  saveBlueprint = button(blueprintPanel.openSave);
-  library = button(blueprintPanel.openLibrary);
+  annotationPanel = createAnnotationPanel(
+    () => selection && { bounds: selection, annotation: state.annotations.find(({ id }) => id === selectedAnnotationId) },
+    selectAnnotation,
+    () => showSelection(selection),
+  );
+  saveBlueprint = button(() => { annotationPanel.close(); blueprintPanel.openSave(); });
+  library = button(() => { annotationPanel.close(); blueprintPanel.openLibrary(); });
+  annotationButton = button(() => {
+    blueprintPanel.close();
+    cancelBlueprintPlacement();
+    annotationPanel.open();
+  });
   hint = document.createElement('div');
   hint.className = 'region-toolbar__hint';
   hint.setAttribute('aria-live', 'polite');
-  toolbar.append(actions, hint, blueprintPanel.element);
+  toolbar.append(actions, hint, blueprintPanel.element, annotationPanel.element);
   dock.append(toolbar);
 
   const makeOutline = (fill: string, stroke: string) => {
@@ -309,7 +361,7 @@ export function initRegionToolbar(dock: HTMLElement) {
       toolState.deselectAll();
     } else {
       previousTool = tool.type;
-      blueprintPanel.close();
+      closeRegionPanels();
       cancelBlueprintPlacement();
       resetGesture();
       showSelection(null);
@@ -319,7 +371,7 @@ export function initRegionToolbar(dock: HTMLElement) {
   });
   emitter.on('mapLoaded', () => {
     mapReady = true;
-    blueprintPanel.close();
+    closeRegionPanels();
     cancelBlueprintPlacement();
     resetGesture();
     showSelection(null);
@@ -330,7 +382,7 @@ export function initRegionToolbar(dock: HTMLElement) {
   new MutationObserver(syncRegionToolbar).observe(document.body, { attributeFilter: ['class'] });
   emitter.on('historyUpdate', (action) => {
     if (action === 'undo' || action === 'redo') {
-      blueprintPanel.close();
+      closeRegionPanels();
       cancelBlueprintPlacement();
       resetGesture();
       showSelection(null);

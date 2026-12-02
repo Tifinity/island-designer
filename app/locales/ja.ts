@@ -1,4 +1,10 @@
 const ja = {
+    annotation_title: "範囲メモ",
+    annotation_note: "メモ",
+    annotation_save: "メモを保存",
+    annotation_delete: "メモを削除",
+    annotation_empty: "範囲を選択してメモを追加します。",
+    annotation_select_or_draw: "メモをクリックするか、ドラッグして範囲を選択します。",
     original_editor: "元のツール",
     region_edit: "範囲編集",
     region_move: "移動",

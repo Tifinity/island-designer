@@ -1,4 +1,10 @@
 const esES = {
+    annotation_title: "Anotaciones",
+    annotation_note: "Nota",
+    annotation_save: "Guardar nota",
+    annotation_delete: "Eliminar anotación",
+    annotation_empty: "Selecciona un área para añadir una nota.",
+    annotation_select_or_draw: "Haz clic en una anotación o arrastra para seleccionar un área.",
     original_editor: "Editor original",
     region_edit: "Editar área",
     region_move: "Mover",

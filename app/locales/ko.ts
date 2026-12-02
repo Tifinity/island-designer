@@ -1,4 +1,10 @@
 const ko = {
+    annotation_title: "영역 메모",
+    annotation_note: "메모",
+    annotation_save: "메모 저장",
+    annotation_delete: "메모 삭제",
+    annotation_empty: "메모를 추가할 영역을 선택하세요.",
+    annotation_select_or_draw: "메모를 클릭하거나 드래그하여 영역을 선택하세요.",
     original_editor: "원본 도구",
     region_edit: "영역 편집",
     region_move: "이동",

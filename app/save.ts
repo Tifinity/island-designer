@@ -34,6 +34,7 @@ export function encodeMap() {
     objects,
     drawing,
     edgeTiles: edgeTileNumbers,  // Array of 24 numbers in CCW order
+    ...(state.annotations.length ? { annotations: state.annotations } : {}),
   };
   if (Object.keys(o.objects).length === 0) {
     delete o.objects;
@@ -61,6 +62,7 @@ function decodeMapV2(json) {
     version: 1,
     objects: json.objects,
     drawing: json.drawing,
+    annotations: json.annotations,
   });
 
   // todo: clean up implementation, add error checking

@@ -11,6 +11,7 @@ import { trackUndoRedo } from './analytics';
 import { toolState } from './tools/state';
 import { layers } from './layers';
 import { getDrawingPriority } from './layerDefinition';
+import { MapAnnotation, readAnnotations } from './annotations';
 
 /* eslint-disable default-case */
 export type State = {
@@ -19,6 +20,7 @@ export type State = {
   drawing: Record<string, paper.PathItem>;
   objects: Record<string, any>;
   pendingObjects: Record<number, { data: any; position: paper.Point }>;
+  annotations: MapAnnotation[];
   actionsSinceSave: number;
 };
 
@@ -29,6 +31,7 @@ export const state: State = {
   drawing: {},
   objects: {},
   pendingObjects: {},
+  annotations: [],
   actionsSinceSave: 0,
 };
 
@@ -39,7 +42,8 @@ const autosaveInactivityTimer = 10000;
 let autosaveTimeout: NodeJS.Timeout;
 
 export function isMapEmpty() {
-  return objectIsEmpty(state.objects) && objectIsEmpty(state.pendingObjects) && objectIsEmpty(state.drawing);
+  return objectIsEmpty(state.objects) && objectIsEmpty(state.pendingObjects) &&
+    objectIsEmpty(state.drawing) && state.annotations.length === 0;
 }
 
 export function confirmDestructiveActionAsync(message: string): Promise<boolean> {
@@ -59,6 +63,7 @@ export function clearMap() {
   });
   state.objects = {};
   clearWaterfall();
+  replaceAnnotations([]);
 }
 
 export function setNewMapData(mapData) {
@@ -72,6 +77,18 @@ export function setNewMapData(mapData) {
 
   // Set global map version state so V2 features (edge tool) are enabled
   setMapVersion(mapData.version);
+  replaceAnnotations(readAnnotations(mapData.annotations));
+}
+
+function replaceAnnotations(annotations: MapAnnotation[]) {
+  state.annotations = annotations;
+  emitter.emit('annotationsChanged');
+}
+
+export function editAnnotations(after: MapAnnotation[]) {
+  const command = { type: 'annotations', annotations: { before: state.annotations, after } };
+  applyCommand(command, true);
+  addToHistory(command);
 }
 
 export function canRedo() {
@@ -87,6 +104,9 @@ export function applyCommand(command, isApply: boolean) {
   switch (command.type) {
     case 'draw':
       applyDiff(isApply, command.data);
+      break;
+    case 'annotations':
+      replaceAnnotations(isApply ? command.annotations.after : command.annotations.before);
       break;
     case 'region': {
       const paths: RegionPaths = command.paths;
@@ -116,6 +136,7 @@ export function applyCommand(command, isApply: boolean) {
       });
       const objects = isApply ? command.objects : command.objects.slice().reverse();
       objects.forEach((objectCommand) => applyCommand(objectCommand, isApply));
+      if (command.annotations) replaceAnnotations(isApply ? command.annotations.after : command.annotations.before);
       markWaterfallDirty();
       break;
     }
@@ -142,9 +163,10 @@ export function applyCommand(command, isApply: boolean) {
 
 export function undo() {
   if (canUndo()) {
-    applyCommand(state.history[state.index], false);
+    const command = state.history[state.index];
+    applyCommand(command, false);
     state.index -= 1;
-    autosaveTrigger();
+    autosaveTrigger(!!command.annotations);
     emitter.emit('historyUpdate', 'undo');
     trackUndoRedo('undo');
   } else {
@@ -155,8 +177,9 @@ export function undo() {
 export function redo() {
   if (canRedo()) {
     state.index += 1;
-    applyCommand(state.history[state.index], true);
-    autosaveTrigger();
+    const command = state.history[state.index];
+    applyCommand(command, true);
+    autosaveTrigger(!!command.annotations);
     emitter.emit('historyUpdate', 'redo');
     trackUndoRedo('redo');
   } else {
@@ -225,7 +248,7 @@ export function addToHistory(command) {
   }
   state.history[state.index] = command;
 
-  autosaveTrigger();
+  autosaveTrigger(!!command.annotations);
   emitter.emit('historyUpdate', 'add');
 }
 
@@ -239,12 +262,12 @@ emitter.on('mapLoaded', () => {
   emitter.emit('historyUpdate', 'reset');
 });
 
-export function autosaveTrigger() {
+export function autosaveTrigger(immediate = false) {
   // autosave
   actionsCount += 1;
   state.actionsSinceSave += 1;
   clearTimeout(autosaveTimeout);
-  if (actionsCount % autosaveActionsInterval === 0) {
+  if (immediate || actionsCount % autosaveActionsInterval === 0) {
     // every few actions
     autosaveMap();
   } else {

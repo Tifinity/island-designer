@@ -1,5 +1,6 @@
 import paper from 'paper';
 
+import { annotationBounds, createAnnotationId, MapAnnotation, translateAnnotation } from './annotations';
 import { colors } from './colors';
 import { layers } from './layers';
 import { isV2Map } from './mapState';
@@ -17,6 +18,7 @@ export type Region = {
   bounds: paper.Rectangle;
   paths: { key: string; slice: paper.PathItem }[];
   objects: RegionObject[];
+  annotations: MapAnnotation[];
 };
 
 export function captureRegion(bounds: paper.Rectangle) {
@@ -41,7 +43,8 @@ export function captureRegion(bounds: paper.Rectangle) {
     return x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom;
   });
 
-  return { bounds, paths, objects };
+  const annotations = state.annotations.filter((annotation) => bounds.contains(annotationBounds(annotation)));
+  return { bounds, paths, objects, annotations };
 }
 
 export function canPlaceRegion(region: Region, offset: paper.Point) {
@@ -91,8 +94,18 @@ export function placeRegion(region: Region, offset: paper.Point, mode: RegionMod
       : objectCreateCommand({ category, type }, position);
   });
 
-  if (!Object.keys(paths).length && !objects.length) return false;
-  const command = { type: 'region', paths, objects };
+  let annotations;
+  if (region.annotations.length) {
+    const translated = region.annotations.map((annotation) => translateAnnotation(annotation, offset));
+    const moved = new Map(translated.map((annotation) => [annotation.id, annotation]));
+    const after = mode === 'move'
+      ? state.annotations.map((annotation) => moved.get(annotation.id) ?? annotation)
+      : [...state.annotations, ...translated.map((annotation) => ({ ...annotation, id: createAnnotationId() }))];
+    annotations = { before: state.annotations, after };
+  }
+
+  if (!Object.keys(paths).length && !objects.length && !annotations) return false;
+  const command = { type: 'region', paths, objects, annotations };
   applyCommand(command, true);
   addToHistory(command);
   return true;

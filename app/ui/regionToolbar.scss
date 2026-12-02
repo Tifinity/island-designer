@@ -22,7 +22,7 @@
     width: 164px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    button:first-child, button:last-child { grid-column: 1 / -1; }
+    button:first-child { grid-column: 1 / -1; }
   }
 
   button {
@@ -55,7 +55,7 @@
   }
 }
 
-.blueprint-panel {
+.blueprint-panel, .annotation-panel {
   box-sizing: border-box;
   width: min(320px, calc(100vw - 92px));
   max-height: min(360px, 52vh);
@@ -86,10 +86,16 @@
     overflow-wrap: anywhere;
   }
 
+  &__pick {
+    width: 100%;
+    text-align: left;
+    white-space: pre-wrap;
+  }
+
   small { display: block; color: #6e6655; }
   button { flex-shrink: 0; }
   form label { display: grid; gap: 4px; margin: 4px 0 8px; }
-  form input {
+  form input, form textarea {
     min-width: 0;
     padding: 6px 8px;
     border: 1px solid #9d8540;
@@ -99,5 +105,6 @@
     font: inherit;
     font-size: 16px;
   }
+  form textarea { resize: vertical; }
   form button[type='submit'] { background: #f7dc73; }
 }

@@ -1,4 +1,10 @@
 const en = {
+    annotation_title: "Annotations",
+    annotation_note: "Note",
+    annotation_save: "Save note",
+    annotation_delete: "Delete annotation",
+    annotation_empty: "Select an area to add a note.",
+    annotation_select_or_draw: "Click an annotation or drag to select an area.",
     original_editor: "Original tool",
     region_edit: "Area edit",
     region_move: "Move",

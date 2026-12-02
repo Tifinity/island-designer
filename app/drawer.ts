@@ -26,6 +26,7 @@ import { keys } from './keyboard';
 import { initObjectPanel, isPanelClick } from './ui/objectPanel';
 import { initRegionToolbar } from './ui/regionToolbar';
 import { initMapSlotBar } from './ui/mapSlotBar';
+import { initAnnotationOverlay, resizeAnnotationBadges } from './ui/annotationOverlay';
 
 let undoMenuRef: paper.Group | null = null;
 let mainMenuButtonRef: paper.Item | null = null;
@@ -69,6 +70,7 @@ function onFrame() {
 
     layers.fixedLayer.matrix = inverted;
     layers.modalLayer.matrix = inverted;
+    resizeAnnotationBadges();
     prevViewMatrix = paper.view.matrix.clone();
   }
 }
@@ -261,6 +263,7 @@ export function drawer() {
   rightDock.className = 'editor-right-dock';
   document.getElementById('app')?.append(rightDock);
   initMapSlotBar(rightDock);
+  initAnnotationOverlay();
   initRegionToolbar(rightDock);
 
   // Load remaining sprites after first map load (map object sprites

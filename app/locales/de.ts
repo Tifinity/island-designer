@@ -1,4 +1,10 @@
 const de = {
+    annotation_title: "Anmerkungen",
+    annotation_note: "Notiz",
+    annotation_save: "Notiz speichern",
+    annotation_delete: "Notiz löschen",
+    annotation_empty: "Wähle einen Bereich aus, um eine Notiz hinzuzufügen.",
+    annotation_select_or_draw: "Klicke auf eine Notiz oder ziehe einen Auswahlrahmen.",
     original_editor: "Original",
     region_edit: "Bereich bearbeiten",
     region_move: "Verschieben",

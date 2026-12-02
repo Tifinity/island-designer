@@ -179,6 +179,7 @@ export function encodeMapV1() {
     version: 1,
     objects: encodeObjectGroups({ ...state.objects, ...state.pendingObjects }),
     drawing: encodeDrawing(state.drawing),
+    ...(state.annotations.length ? { annotations: state.annotations } : {}),
   };
   if (Object.keys(o.objects).length === 0) {
     delete o.objects;
@@ -221,5 +222,6 @@ export function decodeMapV1(json) {
     version: json.version,
     drawing: decodeDrawing(json.drawing, version),
     objects: decodeObjectGroups(json.objects, version),
+    annotations: json.annotations,
   };
 }

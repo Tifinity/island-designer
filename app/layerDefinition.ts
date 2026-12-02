@@ -1,4 +1,6 @@
 import { colors, Color } from './colors';
+import { pathDefinition } from './pathDefinition';
+import type { MapVersion } from './mapState';
 
 // layerDefinition[colors.water] = {
 //  elevation: -5,
@@ -82,6 +84,11 @@ export const layerDefinition: {
     ],
   },
 };
+
+export function getDrawingPriority(key: string, version: MapVersion) {
+  const terrain = layerDefinition[key];
+  return (version === 2 ? terrain?.v2Priority : undefined) ?? terrain?.priority ?? pathDefinition[key]?.priority ?? 100;
+}
 // layerDefinition[colors.eraser.key] = {
 //  elevation: 0,
 //  addLayers: [],

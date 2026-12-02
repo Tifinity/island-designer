@@ -6,6 +6,7 @@ import { imgPath } from '../constants';
 import { layers } from '../layers';
 import { emitter } from '../emitter';
 import { toolCategoryDefinition } from '../tools';
+import { modals } from './modal';
 
 let leftToolMenuPosition: paper.Point;
 let leftToolMenu: paper.Group;
@@ -75,8 +76,9 @@ export function showLeftMenu(): void {
   emitter.emit('editorUiChanged');
 }
 
-export function isLeftMenuVisible(): boolean {
-  return leftToolMenu?.visible ?? false;
+export function isEditorUiVisible(): boolean {
+  return !!leftToolMenu?.visible && !document.body.classList.contains('ReactModal__Body--open') &&
+    !modals.some((modal) => !modal.locked && modal.visible);
 }
 
 export function addHelpButton() {

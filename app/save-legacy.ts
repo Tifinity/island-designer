@@ -23,10 +23,7 @@ function decodeObject(encodedData, encodingVersion) {
     type: encodedData.type,
   };
   // for legacy or renamed objects, rename them
-  if (
-    toolCategoryDefinition[encodedData.category].tools &&
-    toolCategoryDefinition[encodedData.category].tools.value
-  ) {
+  if (toolCategoryDefinition[encodedData.category]?.tools?.value) {
     const objectDefinition =
       toolCategoryDefinition[encodedData.category].tools.value[objectData.type];
     if (!objectDefinition) {
@@ -114,7 +111,7 @@ function decodePath(positionArray) {
 
 export function encodeDrawing(drawing) {
   const encodedDrawing = {};
-  Object.keys(drawing).forEach((colorKey) => {
+  Object.keys(drawing).sort((a, b) => drawing[a].index - drawing[b].index).forEach((colorKey) => {
     const pathItem = drawing[colorKey];
     let p;
     if (pathItem.children) {
@@ -180,7 +177,7 @@ export function encodeMapV1() {
   // colors translated from keys => encoded name
   const o = {
     version: 1,
-    objects: encodeObjectGroups(state.objects),
+    objects: encodeObjectGroups({ ...state.objects, ...state.pendingObjects }),
     drawing: encodeDrawing(state.drawing),
   };
   if (Object.keys(o.objects).length === 0) {

@@ -27,6 +27,10 @@ Report bugs in the Issues tab or on the [Discord](https://discord.gg/EtaqD5H)
 
 Each placement has one undo step. The destination terrain and paths are replaced, and objects already there are kept. A move clears the source terrain and paths, keeping the underlying grass on V2 maps. V2 coastline tiles stay in place.
 
+Use **Save blueprint** on a selection to store reusable terrain, paths, and objects. In any map, open **Area edit → Blueprints**, load a saved blueprint, and click the map to place it. The blueprint library is shared across map slots in this browser.
+
+Use the three **Maps** buttons at the upper left to switch between independent autosaves. An empty slot opens a blank map. The previous single autosave is moved to map 1. Map PNG imports and the new-map menu apply to the active slot.
+
 Run `python3 -m http.server 8788 --bind 127.0.0.1` from this directory to open the bundled editor at [localhost:8788](http://localhost:8788/).
 
 ### Hotkeys

@@ -3,6 +3,7 @@ import { zoom } from './paper-zoom';
 import { drawer } from './drawer';
 import './settings';
 import './index.scss';
+import { readMapSlot } from './mapSlots';
 import { trackSessionStart, initAnalytics } from './analytics';
 
 import browserUpdate from 'browser-update';
@@ -45,7 +46,7 @@ if (detectedLng !== 'en') {
 
   const navEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
   const isRefresh = navEntry?.type === 'reload';
-  const hasAutosave = !!(localStorage && localStorage.getItem('autosave'));
+  const hasAutosave = !!readMapSlot();
   const loadTimeMs = Math.round(performance.now());
   trackSessionStart(isRefresh, hasAutosave, i18next.language, loadTimeMs);
   initAnalytics();

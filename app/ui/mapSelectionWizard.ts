@@ -4,7 +4,9 @@ import { hideLeftMenu, showLeftMenu } from './leftMenu';
 import { hideUndoMenu, showUndoMenu, hideMainMenuButton, showMainMenuButton } from '../drawer';
 import { toolState } from '../tools/state';
 import { showWizardProgress, hideWizardProgress } from './wizardProgressBar';
-import { confirmDestructiveActionAsync, autosaveTrigger } from '../state';
+import { confirmDestructiveActionAsync } from '../state';
+import { autosaveMap } from '../save';
+import { emitMapLoaded, setMapVersion } from '../mapState';
 import { loadBaseMapFromSvg } from '../load';
 import { initializeEdgeTiles, fillEdgeTilesWithPlaceholders, loadEdgeTilesAsGeometry, getRemainingPlaceholders } from './edgeTiles';
 import { getAirportBlocks, hidePositionSelector } from './mapPositionSelector';
@@ -110,6 +112,13 @@ export function resetWizard(): void {
   emitter.emit('wizardStateChanged', wizardState);
 }
 
+function saveCompletedTileMap() {
+  loadEdgeTilesAsGeometry();
+  setMapVersion(2);
+  emitMapLoaded();
+  autosaveMap();
+}
+
 export async function skipWizard(): Promise<void> {
   const proceed = await confirmDestructiveActionAsync(
     'Clear your map? You will lose all unsaved changes.'
@@ -121,8 +130,7 @@ export async function skipWizard(): Promise<void> {
   await loadBaseMapFromSvg(0);
   initializeEdgeTiles();
   fillEdgeTilesWithPlaceholders();
-  loadEdgeTilesAsGeometry();
-  autosaveTrigger();
+  saveCompletedTileMap();
   trackWizardComplete('tile_editor', 'skip', 'river');
   resetWizard();
 }
@@ -130,8 +138,7 @@ export async function skipWizard(): Promise<void> {
 export function skipWizardNonDestructive(): void {
   const confirmed = confirm(i18next.t('skip_confirm'));
   if (confirmed) {
-    loadEdgeTilesAsGeometry();
-    autosaveTrigger();
+    saveCompletedTileMap();
     trackWizardComplete('tile_editor', 'skip', wizardState.step);
     resetWizard();
   }

@@ -229,12 +229,7 @@ export function addPath(isAdd, path, colorKey) {
   const combined = isAdd
     ? state.drawing[colorKey].unite(clippedPath)
     : state.drawing[colorKey].subtract(clippedPath);
-  combined.locked = true;
-  combined.fillColor = colors[colorKey].color;
-  if (colorKey === 'water' && isV2Map() && appSettings.showWaterEffects) {
-    combined.fillColor = colors.waterLevel1Overlay77.color;
-    combined.opacity = 0.77;
-  }
+  styleDrawingPath(combined, colorKey);
   combined.insertAbove(state.drawing[colorKey]);
 
   state.drawing[colorKey].remove();
@@ -248,6 +243,13 @@ export function addPath(isAdd, path, colorKey) {
   if (colorKey === 'water' || colorKey === 'level2' || colorKey === 'level3') {
     markWaterfallDirty();
   }
+}
+
+export function styleDrawingPath(path: paper.PathItem, colorKey: string) {
+  const waterEffects = colorKey === 'water' && isV2Map() && appSettings.showWaterEffects;
+  path.locked = true;
+  path.fillColor = waterEffects ? colors.waterLevel1Overlay77.color : colors[colorKey].color;
+  path.opacity = waterEffects ? 0.77 : 1;
 }
 
 export function applyDiff(isApply, diff) {
@@ -265,14 +267,9 @@ export function applyDiff(isApply, diff) {
   });
 }
 
-emitter.on('mapVersionChanged', () => {
-  const waterPath = state.drawing['water'];
-  if (!waterPath) return;
-  if (isV2Map() && appSettings.showWaterEffects) {
-    waterPath.fillColor = colors.waterLevel1Overlay77.color;
-    waterPath.opacity = 0.77;
-  } else {
-    waterPath.fillColor = colors.water.color;
-    waterPath.opacity = 1;
-  }
-});
+function styleMapWater() {
+  if (state.drawing.water) styleDrawingPath(state.drawing.water, 'water');
+}
+
+emitter.on('mapVersionChanged', styleMapWater);
+emitter.on('mapLoaded', styleMapWater);

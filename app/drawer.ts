@@ -25,6 +25,7 @@ import { resizeCoordinates } from './resizeCoordinates';
 import { keys } from './keyboard';
 import { initObjectPanel, isPanelClick } from './ui/objectPanel';
 import { initRegionToolbar } from './ui/regionToolbar';
+import { initMapSlotBar } from './ui/mapSlotBar';
 
 let undoMenuRef: paper.Group | null = null;
 let mainMenuButtonRef: paper.Item | null = null;
@@ -257,6 +258,7 @@ export function drawer() {
   layers.mapLayer.activate();
 
   initRegionToolbar();
+  initMapSlotBar();
 
   // Load remaining sprites after first map load (map object sprites
   // are already in-flight via createObjectAsync's per-item loading)

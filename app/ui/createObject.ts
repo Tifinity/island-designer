@@ -82,9 +82,7 @@ export function createObjectPreview(objectDefinition, itemData) {
 }
 
 export function createObjectPreviewAsync(objectData, callback) {
-  const categoryDef = toolCategoryDefinition[objectData.category];
-  const def = categoryDef && categoryDef.tools && categoryDef.tools.value[objectData.type];
-
+  const def = getObjectDefinition(objectData);
   if (def && def.icon) {
     callback(createObjectPreview(def, objectData));
   } else if (def) {
@@ -94,9 +92,12 @@ export function createObjectPreviewAsync(objectData, callback) {
   }
 }
 
+export function getObjectDefinition({ category, type }) {
+  return toolCategoryDefinition[category]?.tools?.value[type];
+}
+
 export function createObjectAsync(objectData, callback) {
-  const categoryDef = toolCategoryDefinition[objectData.category];
-  const def = categoryDef && categoryDef.tools && categoryDef.tools.value[objectData.type];
+  const def = getObjectDefinition(objectData);
 
   if (def && def.icon) {
     callback(createObject(def, objectData));
@@ -127,25 +128,32 @@ export function deleteObject(event, object) {
 }
 
 let atomicObjectId = 0;
+function queueObject(data, position, id) {
+  if (!getObjectDefinition(data)) return;
+  const pending = { data, position };
+  state.pendingObjects[id] = pending;
+  createObjectAsync({ ...data, id }, (object) => {
+    if (state.pendingObjects[id] !== pending) {
+      object.remove();
+      return;
+    }
+    delete state.pendingObjects[id];
+    object.position = position;
+    state.objects[id] = object;
+  });
+}
+
 export function applyCreateObject(isCreate, createCommand) {
   if (isCreate) {
-    createObjectAsync(createCommand.data, (object) => {
-      object.position = createCommand.position;
-
-      if (createCommand.data.id != null) {
-        object.data.id = createCommand.data.id;
-      } else {
-        atomicObjectId += 1;
-        object.data.id = atomicObjectId;
-      }
-      // immediately grab the structure with the start position of creation
-      state.objects[object.data.id] = object;
-    });
+    const data = createCommand.data;
+    if (data.id == null) data.id = ++atomicObjectId;
+    queueObject(data, createCommand.position, data.id);
   } else {
     const { id } = createCommand.data;
     const object = state.objects[id];
-    if (toolState.selected[id]) toolState.deselectObject(object);
-    object.remove();
+    if (object && toolState.selected[id]) toolState.deselectObject(object);
+    object?.remove();
+    delete state.pendingObjects[id];
     delete state.objects[id];
   }
 }
@@ -310,29 +318,8 @@ export function changeBridgeLength(object) {
 }
 
 export function applyPropertyChange(isApply, command) {
-  if (isApply) {
-    const { id } = command.oldData;
-    const object = state.objects[id];
-    if (object) {
-      object.remove();
-      delete state.objects[id];
-    }
-    createObjectAsync(command.newData, (newObj) => {
-      newObj.position = command.newPosition;
-      newObj.data.id = id;
-      state.objects[id] = newObj;
-    });
-  } else {
-    const { id } = command.oldData;
-    const object = state.objects[id];
-    if (object) {
-      object.remove();
-      delete state.objects[id];
-    }
-    createObjectAsync(command.oldData, (oldObj) => {
-      oldObj.position = command.oldPosition;
-      oldObj.data.id = id;
-      state.objects[id] = oldObj;
-    });
-  }
+  const { id } = command.oldData;
+  state.objects[id]?.remove();
+  delete state.objects[id];
+  queueObject(isApply ? command.newData : command.oldData, isApply ? command.newPosition : command.oldPosition, id);
 }

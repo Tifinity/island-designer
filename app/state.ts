@@ -1,13 +1,16 @@
 import { emitter } from './emitter';
 import { applyCreateObject, applyPropertyChange } from './ui/createObject';
-import { applyMoveCommand, applyDiff } from './paint';
+import { applyMoveCommand, applyDiff, styleDrawingPath } from './paint';
 import { autosaveMap } from './save';
 import objectIsEmpty from './helpers/objectIsEmpty';
 import { setEdgeTilesFromAssetIndices } from './ui/edgeTiles';
-import { setMapVersion } from './mapState';
+import { getMapVersion, setMapVersion } from './mapState';
 import { clearWaterfall, markWaterfallDirty } from './waterfall';
 import type { RegionPaths } from './regionEdit';
 import { trackUndoRedo } from './analytics';
+import { toolState } from './tools/state';
+import { layers } from './layers';
+import { getDrawingPriority } from './layerDefinition';
 
 /* eslint-disable default-case */
 export type State = {
@@ -15,6 +18,7 @@ export type State = {
   history: any[];
   drawing: Record<string, paper.PathItem>;
   objects: Record<string, any>;
+  pendingObjects: Record<number, { data: any; position: paper.Point }>;
   actionsSinceSave: number;
 };
 
@@ -24,6 +28,7 @@ export const state: State = {
   history: [],
   drawing: {},
   objects: {},
+  pendingObjects: {},
   actionsSinceSave: 0,
 };
 
@@ -34,7 +39,7 @@ const autosaveInactivityTimer = 10000;
 let autosaveTimeout: NodeJS.Timeout;
 
 export function isMapEmpty() {
-  return objectIsEmpty(state.objects) && objectIsEmpty(state.drawing);
+  return objectIsEmpty(state.objects) && objectIsEmpty(state.pendingObjects) && objectIsEmpty(state.drawing);
 }
 
 export function confirmDestructiveActionAsync(message: string): Promise<boolean> {
@@ -43,6 +48,8 @@ export function confirmDestructiveActionAsync(message: string): Promise<boolean>
 }
 
 export function clearMap() {
+  toolState.deselectAll();
+  state.pendingObjects = {};
   Object.keys(state.drawing).forEach((p) => {
     state.drawing[p].remove();
   });
@@ -85,12 +92,26 @@ export function applyCommand(command, isApply: boolean) {
       const paths: RegionPaths = command.paths;
       Object.entries(paths).forEach(([key, { before, after }]) => {
         const current = state.drawing[key];
-        const replacement = (isApply ? after : before).clone({ insert: false }) as paper.PathItem;
-        replacement.style = current.style;
-        replacement.opacity = current.opacity;
-        replacement.locked = true;
-        replacement.insertAbove(current);
-        current.remove();
+        const snapshot = isApply ? after : before;
+        if (!snapshot) {
+          current?.remove();
+          delete state.drawing[key];
+          return;
+        }
+        const replacement = snapshot.clone({ insert: false }) as paper.PathItem;
+        styleDrawingPath(replacement, key);
+        if (current) {
+          replacement.insertAbove(current);
+          current.remove();
+        } else {
+          const version = getMapVersion();
+          const priority = getDrawingPriority(key, version);
+          const nextLayer = Object.entries(state.drawing)
+            .filter(([other]) => getDrawingPriority(other, version) > priority)
+            .sort((a, b) => a[1].index - b[1].index)[0]?.[1];
+          if (nextLayer) replacement.insertBelow(nextLayer);
+          else layers.mapLayer.addChild(replacement);
+        }
         state.drawing[key] = replacement;
       });
       const objects = isApply ? command.objects : command.objects.slice().reverse();
@@ -210,9 +231,12 @@ export function addToHistory(command) {
 
 // When a new map is loaded (from file, autosave, or wizard), reset undo history and save immediately
 emitter.on('mapLoaded', () => {
+  clearTimeout(autosaveTimeout);
+  actionsCount = 0;
   state.index = -1;
   state.history = [];
   state.actionsSinceSave = 0;
+  emitter.emit('historyUpdate', 'reset');
 });
 
 export function autosaveTrigger() {
@@ -226,7 +250,7 @@ export function autosaveTrigger() {
   } else {
     // or if a new action hasn't been made in a while
     autosaveTimeout = setTimeout(() => {
-      autosaveMap();
+      if (!toolState.isDevModeActive) autosaveMap();
     }, autosaveInactivityTimer);
   }
 }

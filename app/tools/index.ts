@@ -34,7 +34,7 @@ import { startDraw, draw, endDraw } from '../paint';
 import { enterEdgeEditMode, exitEdgeEditMode, isEdgeEditModeActive } from '../ui/edgeTileEditor';
 import { setEdgeTilesInteractive, getInnerDrawableBounds } from '../ui/edgeTiles';
 import { trackMiscAction, trackObjectPlacement } from '../analytics';
-import { startRegionDrag, updateRegionDrag, finishRegionDrag } from '../ui/regionToolbar';
+import { startRegionDrag, updateRegionDrag, finishRegionDrag, updateRegionPointer } from '../ui/regionToolbar';
 
 const toolPrefix = 'tool-';
 
@@ -568,6 +568,7 @@ export function initTools() {
     },
     onMouseMove(event) {
       this.base.onMouseMove(this, event);
+      updateRegionPointer(event);
     },
     onMouseDown: startRegionDrag,
     onMouseDrag: updateRegionDrag,

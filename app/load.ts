@@ -1,6 +1,6 @@
 import paper from 'paper';
-import { clearMap, setNewMapData, addToHistory } from './state';
-import { decodeMap, autosaveMapRaw, encodeMap } from './save';
+import { clearMap, setNewMapData, state } from './state';
+import { decodeMap, autosaveMap, autosaveMapRaw, encodeMap } from './save';
 import steg from './vendors/steganography';
 import LZString from 'lz-string';
 import { showLoadingScreen } from "./ui/loadingScreen";
@@ -11,7 +11,7 @@ import { addPath } from './paint';
 import { layers } from './layers';
 import { colors } from './colors';
 import { trackMapLoad, trackMapComplexity, computeMapComplexity } from './analytics';
-import { state } from './state';
+import { activateMapSlot, getActiveMapSlot, MapSlot, readMapSlot, restoreMapSlots, writeMapSlot } from './mapSlots';
 
 // todo - this file should be merged with save.ts, then optionally split into different modules
 // right now, very similar logic is split between two files which makes no sense
@@ -41,19 +41,11 @@ function clickElem(elem) {
 
 export function tryLoadAutosaveMap() {
   document.cookie = '';
-  if (localStorage) {
-    const autosave = localStorage.getItem('autosave');
-    if (autosave !== null) {
-      deleteEdgeTiles();
-      clearMap();
-      const mapData = decodeMap(JSON.parse(autosave));
-      setNewMapData(mapData);
-      emitMapLoaded();
-      const ver = mapData?.version === 2 ? 2 : 1;
-      trackMapLoad('autosave', ver);
-      trackMapComplexity(ver, computeMapComplexity(state.drawing, state.objects), encodeMap().length);
-      return true;
-    }
+  restoreMapSlots();
+  const autosave = readMapSlot();
+  if (autosave) {
+    displayMap(parseMapData(autosave), 'autosave');
+    return true;
   }
   // open the new map modal
   OpenMapSelectModal();
@@ -64,6 +56,12 @@ export function tryLoadAutosaveMap() {
 window.loadMap = loadMapFromJSONString;
 
 export function loadMapFromJSONString(mapJSONString: string, entryMethod?: string) {
+  const json = parseMapData(mapJSONString);
+  displayMap(json, entryMethod);
+  autosaveMapRaw(JSON.stringify(json));
+}
+
+function parseMapData(mapJSONString: string) {
   let json;
   try {
     json = JSON.parse(mapJSONString);
@@ -74,12 +72,15 @@ export function loadMapFromJSONString(mapJSONString: string, entryMethod?: strin
       json = JSON.parse(LZString.decompress(mapJSONString))
     }
   }
+  if (!json?.drawing || typeof json.drawing !== 'object') throw new Error('Invalid map data');
+  return json;
+}
 
+function displayMap(json, entryMethod?: string) {
   deleteEdgeTiles();
   clearMap();
   const map = decodeMap(json);
   setNewMapData(map);
-  autosaveMapRaw(JSON.stringify(json));
   emitMapLoaded();
   if (entryMethod) {
     const ver = map?.version === 2 ? 2 : 1;
@@ -88,13 +89,31 @@ export function loadMapFromJSONString(mapJSONString: string, entryMethod?: strin
   }
 }
 
+export async function switchMapSlot(slot: MapSlot) {
+  if (slot === getActiveMapSlot()) return true;
+  const saved = readMapSlot(slot);
+  const data = saved ?? (await import(/* webpackChunkName: "islandLayoutsV1" */ './components/islandLayoutsV1')).default.blank[0].data;
+  const json = parseMapData(data);
+  if (state.actionsSinceSave > 0 && !autosaveMap()) return false;
+  if (!saved && !writeMapSlot(JSON.stringify(json), slot)) return false;
+  if (!activateMapSlot(slot)) return false;
+  displayMap(json);
+  return true;
+}
+
 export function loadMapFromFile() {
+  const slot = getActiveMapSlot();
   loadImage((image) => {
     const mapJSONString = steg.decode(image.src, {
       height: image.height,
       width: image.width,
     });
-    loadMapFromJSONString(mapJSONString, 'file_load');
+    if (slot === getActiveMapSlot()) {
+      loadMapFromJSONString(mapJSONString, 'file_load');
+    } else if (!writeMapSlot(JSON.stringify(parseMapData(mapJSONString)), slot)) {
+      // Preserve the edit in the current slot if an earlier import cannot be saved.
+      console.error('Could not save the imported map in its original slot.');
+    }
   });
 }
 
@@ -245,7 +264,6 @@ export async function loadBaseMapFromSvg(mapNumber: number): Promise<void> {
   // If no SVG path (index 0 or cache miss), just have the level1 rectangle
   if (!svgPath) {
     console.log(`Base map ${mapNumber} not found - using blank terrain`);
-    addToHistory({ type: 'draw', data: {} });
     return;
   }
 
@@ -283,9 +301,6 @@ export async function loadBaseMapFromSvg(mapNumber: number): Promise<void> {
     // Add to terrain
     addPath(true, pathItem as paper.Path, colorKey);
   }
-
-  // Add to history for undo
-  addToHistory({ type: 'draw', data: {} });
 
   console.log(`Loaded base map ${mapNumber} as terrain`);
 }

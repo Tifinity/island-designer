@@ -2,13 +2,16 @@ import i18next from 'i18next';
 import paper from 'paper';
 
 import { colors } from '../colors';
+import { Blueprint, restoreBlueprint } from '../blueprints';
 import { emitter } from '../emitter';
 import { layers } from '../layers';
 import { captureRegion, canPlaceRegion, placeRegion, Region, RegionMode } from '../regionEdit';
 import { toolState } from '../tools/state';
 import { getInnerDrawableBounds } from './edgeTiles';
-import { isLeftMenuVisible } from './leftMenu';
-import { modals } from './modal';
+import { isEditorUiVisible } from './leftMenu';
+import { createObjectPreviewAsync } from './createObject';
+import { createBlueprintPanel } from './blueprintPanel';
+import { showToast } from './toast';
 import './regionToolbar.scss';
 
 let toolbar: HTMLElement;
@@ -16,6 +19,9 @@ let toggle: HTMLButtonElement;
 let move: HTMLButtonElement;
 let copy: HTMLButtonElement;
 let clear: HTMLButtonElement;
+let saveBlueprint: HTMLButtonElement;
+let library: HTMLButtonElement;
+let blueprintPanel: ReturnType<typeof createBlueprintPanel>;
 let hint: HTMLElement;
 let outline: paper.Path;
 let preview: paper.Group;
@@ -23,6 +29,8 @@ let targetOutline: paper.Path;
 let selection: paper.Rectangle | null = null;
 let mode: RegionMode = 'move';
 let gesture: { start: paper.Point; region?: Region; previous: paper.Rectangle | null } | null = null;
+let blueprintPlacement: { region: Region; name: string } | null = null;
+let placingBlueprint = false;
 let previousTool = 'terrain';
 let active = false;
 let mapReady = false;
@@ -32,6 +40,10 @@ function setHint(text: string) {
 }
 
 function showSelectionHint() {
+  if (blueprintPlacement) {
+    setHint(i18next.t('blueprint_place', { name: blueprintPlacement.name, interpolation: { escapeValue: false } }));
+    return;
+  }
   setHint(selection
     ? i18next.t(mode === 'move' ? 'region_drag_to_move' : 'region_drag_to_copy', {
       width: selection.width, height: selection.height,
@@ -46,16 +58,18 @@ function updateControls() {
   move.setAttribute('aria-pressed', String(mode === 'move'));
   copy.textContent = i18next.t('region_copy');
   copy.setAttribute('aria-pressed', String(mode === 'copy'));
-  clear.textContent = i18next.t('region_clear');
-  move.hidden = copy.hidden = clear.hidden = hint.hidden = !active;
-  clear.disabled = !selection;
+  clear.textContent = i18next.t(blueprintPlacement ? 'blueprint_cancel_placement' : 'region_clear');
+  saveBlueprint.textContent = i18next.t('blueprint_save_region');
+  library.textContent = i18next.t('blueprint_library');
+  move.hidden = copy.hidden = clear.hidden = saveBlueprint.hidden = library.hidden = hint.hidden = !active;
+  clear.disabled = !selection && !blueprintPlacement;
+  saveBlueprint.disabled = !selection;
   showSelectionHint();
 }
 
 function syncRegionToolbar() {
-  const hasModal = document.body.classList.contains('ReactModal__Body--open') ||
-    modals.some((modal) => !modal.locked && modal.visible);
-  const hidden = !mapReady || !isLeftMenuVisible() || hasModal;
+  const hidden = !mapReady || !isEditorUiVisible();
+  if (hidden && !toolbar.hidden) blueprintPanel.close();
   if (toolbar.hidden !== hidden) toolbar.hidden = hidden;
 }
 
@@ -63,7 +77,8 @@ function showSelection(bounds: paper.Rectangle | null) {
   selection = bounds;
   outline.visible = bounds !== null;
   if (bounds) outline.bounds = bounds;
-  clear.disabled = !bounds;
+  clear.disabled = !bounds && !blueprintPlacement;
+  saveBlueprint.disabled = !bounds;
   showSelectionHint();
 }
 
@@ -76,6 +91,11 @@ function resetGesture() {
 }
 
 export function cancelRegionDrag() {
+  if (blueprintPlacement) {
+    placingBlueprint = false;
+    preview.visible = targetOutline.visible = false;
+    return;
+  }
   if (!gesture) return;
   const previous = gesture.previous;
   resetGesture();
@@ -83,7 +103,9 @@ export function cancelRegionDrag() {
 }
 
 export function clearRegionSelection() {
-  if (!active || toolbar.hidden || !selection) return false;
+  if (!active || toolbar.hidden || (!selection && !blueprintPlacement)) return false;
+  cancelBlueprintPlacement();
+  blueprintPanel.close();
   resetGesture();
   showSelection(null);
   return true;
@@ -100,11 +122,77 @@ function localPoint(event: paper.MouseEvent) {
   return layers.mapOverlayLayer.globalToLocal(event.point);
 }
 
+function initDestinationPreview(region: Region) {
+  preview.addChild(new paper.Path.Rectangle({ rectangle: region.bounds, fillColor: colors.water.color, insert: false }));
+  region.paths.forEach(({ slice }) => preview.addChild(slice.clone({ insert: false })));
+}
+
+function showDestination(region: Region, offset: paper.Point, visible: boolean) {
+  const valid = canPlaceRegion(region, offset);
+  preview.matrix.set(1, 0, 0, 1, offset.x, offset.y);
+  preview.visible = valid && visible;
+  targetOutline.bounds = new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size);
+  targetOutline.strokeColor = new paper.Color(valid ? '#fff6b8' : '#c93433');
+  targetOutline.visible = visible;
+  if (valid) showSelectionHint();
+  else setHint(i18next.t('region_outside'));
+}
+
+function cancelBlueprintPlacement() {
+  if (!blueprintPlacement) return;
+  blueprintPlacement = null;
+  placingBlueprint = false;
+  resetGesture();
+  updateControls();
+}
+
+function startBlueprintPlacement(blueprint: Blueprint) {
+  cancelBlueprintPlacement();
+  resetGesture();
+  try {
+    const placement = { region: restoreBlueprint(blueprint), name: blueprint.name };
+    blueprintPlacement = placement;
+    showSelection(null);
+    initDestinationPreview(placement.region);
+    placement.region.objects.forEach(({ data, position }) => {
+      createObjectPreviewAsync(data, (item: paper.Item) => {
+        if (blueprintPlacement !== placement) {
+          item.remove();
+          return;
+        }
+        item.position = position;
+        preview.addChild(item);
+      });
+    });
+    updateControls();
+  } catch {
+    cancelBlueprintPlacement();
+    showToast(i18next.t('blueprint_load_error'));
+  }
+}
+
+function blueprintOffset(event: paper.MouseEvent) {
+  const point = localPoint(event);
+  return new paper.Point(Math.floor(point.x), Math.floor(point.y));
+}
+
+export function updateRegionPointer(event: paper.MouseEvent) {
+  if (blueprintPlacement && !toolbar.hidden) {
+    showDestination(blueprintPlacement.region, blueprintOffset(event), true);
+  }
+}
+
 export function startRegionDrag(event: paper.MouseEvent) {
   if (toolbar.hidden) return;
   const start = localPoint(event);
   const limits = getInnerDrawableBounds();
   if (start.x < limits.left || start.x >= limits.right || start.y < limits.top || start.y >= limits.bottom) return;
+  if (blueprintPlacement) {
+    placingBlueprint = true;
+    updateRegionPointer(event);
+    return;
+  }
+  blueprintPanel.close();
 
   const isInside = selection?.contains(start);
   const region = selection && isInside ? captureRegion(selection) : undefined;
@@ -113,29 +201,21 @@ export function startRegionDrag(event: paper.MouseEvent) {
     showSelection(new paper.Rectangle(cell(start, limits), new paper.Size(1, 1)));
     return;
   }
-  preview.addChild(new paper.Path.Rectangle({
-    rectangle: region.bounds,
-    fillColor: colors.water.color,
-    insert: false,
-  }));
-  region.paths.forEach(({ slice }) => preview.addChild(slice.clone({ insert: false })));
+  initDestinationPreview(region);
   region.objects.forEach((object) => preview.addChild(object.clone({ insert: false })));
 }
 
 export function updateRegionDrag(event: paper.MouseEvent) {
+  if (blueprintPlacement) {
+    updateRegionPointer(event);
+    return;
+  }
   if (!gesture) return;
   const point = localPoint(event);
   const { start, region } = gesture;
   if (region) {
     const offset = point.subtract(start).round();
-    const valid = canPlaceRegion(region, offset);
-    preview.matrix.set(1, 0, 0, 1, offset.x, offset.y);
-    preview.visible = valid && !offset.isZero();
-    targetOutline.bounds = new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size);
-    targetOutline.strokeColor = new paper.Color(valid ? '#fff6b8' : '#c93433');
-    targetOutline.visible = !offset.isZero();
-    if (valid) showSelectionHint();
-    else setHint(i18next.t('region_outside'));
+    showDestination(region, offset, !offset.isZero());
   } else {
     const limits = getInnerDrawableBounds();
     const a = cell(start, limits);
@@ -147,6 +227,20 @@ export function updateRegionDrag(event: paper.MouseEvent) {
 }
 
 export function finishRegionDrag(event: paper.MouseEvent) {
+  if (blueprintPlacement) {
+    if (!placingBlueprint || toolbar.hidden) return;
+    placingBlueprint = false;
+    const { region } = blueprintPlacement;
+    const offset = blueprintOffset(event);
+    if (!canPlaceRegion(region, offset)) {
+      showDestination(region, offset, true);
+      return;
+    }
+    placeRegion(region, offset, 'paste');
+    cancelBlueprintPlacement();
+    showSelection(new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size));
+    return;
+  }
   if (!gesture) return;
   if (gesture.region) {
     const { region, start } = gesture;
@@ -180,13 +274,16 @@ export function initRegionToolbar() {
     return element;
   };
   toggle = button(() => toolState.switchToolType(active ? previousTool : 'region'));
-  move = button(() => { mode = 'move'; updateControls(); });
-  copy = button(() => { mode = 'copy'; updateControls(); });
+  move = button(() => { cancelBlueprintPlacement(); mode = 'move'; updateControls(); });
+  copy = button(() => { cancelBlueprintPlacement(); mode = 'copy'; updateControls(); });
   clear = button(clearRegionSelection);
+  blueprintPanel = createBlueprintPanel(() => selection && captureRegion(selection), startBlueprintPlacement);
+  saveBlueprint = button(blueprintPanel.openSave);
+  library = button(blueprintPanel.openLibrary);
   hint = document.createElement('div');
   hint.className = 'region-toolbar__hint';
   hint.setAttribute('aria-live', 'polite');
-  toolbar.append(actions, hint);
+  toolbar.append(actions, hint, blueprintPanel.element);
   document.getElementById('app')?.appendChild(toolbar);
 
   const makeOutline = (fill: string, stroke: string) => {
@@ -211,6 +308,8 @@ export function initRegionToolbar() {
       toolState.deselectAll();
     } else {
       previousTool = tool.type;
+      blueprintPanel.close();
+      cancelBlueprintPlacement();
       resetGesture();
       showSelection(null);
     }
@@ -219,14 +318,19 @@ export function initRegionToolbar() {
   });
   emitter.on('mapLoaded', () => {
     mapReady = true;
+    blueprintPanel.close();
+    cancelBlueprintPlacement();
     resetGesture();
     showSelection(null);
     syncRegionToolbar();
   });
+  emitter.on('mapVersionChanged', cancelBlueprintPlacement);
   emitter.on('editorUiChanged', syncRegionToolbar);
   new MutationObserver(syncRegionToolbar).observe(document.body, { attributeFilter: ['class'] });
   emitter.on('historyUpdate', (action) => {
     if (action === 'undo' || action === 'redo') {
+      blueprintPanel.close();
+      cancelBlueprintPlacement();
       resetGesture();
       showSelection(null);
     }

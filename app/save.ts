@@ -15,6 +15,7 @@ import { encodeMapV1, decodeMapV1, encodeObjectGroups, encodeDrawing } from './s
 import { getEdgeAssetIndices, isEdgeTilesVisible } from './ui/edgeTiles';
 import { trackMapSave, trackMapComplexity, computeMapComplexity } from './analytics';
 import { getMapVersion } from './mapState';
+import { clearMapSlot, writeMapSlot } from './mapSlots';
 import { hasSeenNux, markNuxSeen } from './ui/nuxTooltip';
 
 export function encodeMap() {
@@ -24,7 +25,7 @@ export function encodeMap() {
   }
 
   // V2 format with edge tiles
-  const objects = encodeObjectGroups(state.objects);
+  const objects = encodeObjectGroups({ ...state.objects, ...state.pendingObjects });
   const drawing = encodeDrawing(state.drawing);
   const edgeTileNumbers = getEdgeAssetIndices();
 
@@ -73,30 +74,22 @@ function decodeMapV2(json) {
 }
 
 export function autosaveMap() {
-  if (localStorage) {
-    localStorage.setItem('autosave', encodeMap());
-    state.actionsSinceSave = 0;
-    return true;
-  }
-  console.log('Cannot autosave: your browser does not support local storage.');
-  return false;
+  return autosaveMapRaw(encodeMap());
 }
 
 export function autosaveMapRaw(jsonString: string) {
-  if (localStorage) {
-    localStorage.setItem('autosave', jsonString);
+  if (writeMapSlot(jsonString)) {
     state.actionsSinceSave = 0;
     return true;
   }
+  state.actionsSinceSave = Math.max(1, state.actionsSinceSave);
   return false;
 }
 
 // @ts-ignore
 window.clearAutosave = clearAutosave;
 export function clearAutosave() {
-  if (localStorage) {
-    localStorage.removeItem('autosave');
-  }
+  clearMapSlot();
 }
 
 const SAVE_TUTORIAL_NUX_ID = 'save_tutorial';

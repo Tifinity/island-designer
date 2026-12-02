@@ -849,8 +849,8 @@ function IslandLayoutSelector({ wizardState, edgeTileRaster }: { wizardState: Wi
             // Convert edge tiles to geometry now that wizard is complete
             loadEdgeTilesAsGeometry();
             setMapVersion(2);
-            autosaveMap();
             emitMapLoaded();
+            autosaveMap();
             trackWizardComplete('tile_editor', baseMapIndex === 0 ? 'blank' : 'template');
             resetWizard();
           }}

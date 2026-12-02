@@ -7,7 +7,17 @@ import { addToHistory, applyCommand, objectCreateCommand, objectPositionCommand,
 import { getInnerDrawableBounds } from './ui/edgeTiles';
 
 export type RegionMode = 'move' | 'copy';
-export type RegionPaths = Record<string, { before: paper.PathItem; after: paper.PathItem }>;
+export type RegionPaths = Record<string, { before?: paper.PathItem; after: paper.PathItem }>;
+export type RegionObject = {
+  data: { category: string; type: string; id?: number };
+  position: paper.Point;
+  definition: { size: paper.Size };
+};
+export type Region = {
+  bounds: paper.Rectangle;
+  paths: { key: string; slice: paper.PathItem }[];
+  objects: RegionObject[];
+};
 
 export function captureRegion(bounds: paper.Rectangle) {
   const clip = new paper.Path.Rectangle({ rectangle: bounds, insert: false });
@@ -34,8 +44,6 @@ export function captureRegion(bounds: paper.Rectangle) {
   return { bounds, paths, objects };
 }
 
-export type Region = ReturnType<typeof captureRegion>;
-
 export function canPlaceRegion(region: Region, offset: paper.Point) {
   const mapBounds = getInnerDrawableBounds();
   const destination = new paper.Rectangle(region.bounds.topLeft.add(offset), region.bounds.size);
@@ -44,8 +52,8 @@ export function canPlaceRegion(region: Region, offset: paper.Point) {
   );
 }
 
-export function placeRegion(region: Region, offset: paper.Point, mode: RegionMode) {
-  if (offset.isZero() || !canPlaceRegion(region, offset)) return false;
+export function placeRegion(region: Region, offset: paper.Point, mode: RegionMode | 'paste') {
+  if ((mode !== 'paste' && offset.isZero()) || !canPlaceRegion(region, offset)) return false;
 
   const source = new paper.Path.Rectangle({ rectangle: region.bounds, insert: false });
   const destination = new paper.Path.Rectangle({
@@ -56,29 +64,31 @@ export function placeRegion(region: Region, offset: paper.Point, mode: RegionMod
   const slices = new Map(region.paths.map(({ key, slice }) => [key, slice]));
   const paths: RegionPaths = {};
 
-  Object.entries(state.drawing).forEach(([key, current]) => {
+  const keys = new Set([...Object.keys(state.drawing), ...slices.keys()]);
+  keys.forEach((key) => {
+    const current = state.drawing[key];
     const slice = slices.get(key);
-    if (!slice && (current.isEmpty() || !current.bounds.intersects(destination.bounds))) return;
+    if (!slice && (!current || current.isEmpty() || !current.bounds.intersects(destination.bounds))) return;
 
     // V2 keeps its underlying grass when a region is moved away.
     const keepBaseGrass = isV2Map() && key === colors.level1.key;
     const cut = keepBaseGrass ? destination : clear;
     // Cut both locations before pasting the original slice so overlapping moves are safe.
-    let after = current.subtract(cut, { insert: false });
+    let after = current?.subtract(cut, { insert: false });
     if (slice) {
       const translated = slice.clone({ insert: false }) as paper.PathItem;
       translated.translate(offset);
-      after = after.unite(translated, { insert: false });
+      after = after ? after.unite(translated, { insert: false }) : translated;
     }
-    paths[key] = { before: current.clone({ insert: false }) as paper.PathItem, after };
+    if (after) paths[key] = { before: current?.clone({ insert: false }) as paper.PathItem | undefined, after };
   });
 
   const objects = region.objects.map((object) => {
     const position = object.position.add(offset);
     const { category, type } = object.data;
-    return mode === 'copy'
-      ? objectCreateCommand({ category, type }, position)
-      : objectPositionCommand(object.data.id, object.position, position);
+    return mode === 'move'
+      ? objectPositionCommand(object.data.id, object.position, position)
+      : objectCreateCommand({ category, type }, position);
   });
 
   if (!Object.keys(paths).length && !objects.length) return false;

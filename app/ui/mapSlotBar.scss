@@ -1,0 +1,33 @@
+.map-slot-bar {
+  position: fixed;
+  top: 8px;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 16px;
+  color: #514b3d;
+  background: #f7f3e4;
+  box-shadow: 0 2px 8px #173f3326;
+  font: 600 13px/1.3 system-ui, sans-serif;
+
+  &[hidden] { display: none; }
+  span { padding-inline: 4px; }
+
+  button {
+    min-width: 34px;
+    min-height: 32px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed='true'] { background: #f7dc73; }
+    &:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #9d8540; }
+    &:focus-visible { outline: 2px solid #385a3f; }
+  }
+}

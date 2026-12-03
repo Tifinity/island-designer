@@ -5,6 +5,7 @@ const zhCN = {
     annotation_delete: "删除标注",
     annotation_empty: "先框选一块区域，再填写备注。",
     annotation_select_or_draw: "点击标注选中区域，也可以拖动重新框选。",
+    region_resize_hint: "拖动边缘或角点调整范围。",
     original_editor: "原版工具",
     region_edit: "区域编辑",
     region_move: "移动",

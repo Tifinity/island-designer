@@ -5,6 +5,7 @@ const en = {
     annotation_delete: "Delete annotation",
     annotation_empty: "Select an area to add a note.",
     annotation_select_or_draw: "Click an annotation or drag to select an area.",
+    region_resize_hint: "Drag an edge or corner to resize.",
     original_editor: "Original tool",
     region_edit: "Area edit",
     region_move: "Move",

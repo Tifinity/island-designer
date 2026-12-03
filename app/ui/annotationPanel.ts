@@ -1,7 +1,7 @@
 import i18next from 'i18next';
 import paper from 'paper';
 
-import { createAnnotationId, type MapAnnotation } from '../annotations';
+import { createAnnotationId, withAnnotationBounds, type MapAnnotation } from '../annotations';
 import { editAnnotations, state } from '../state';
 
 type AnnotationSelection = { bounds: paper.Rectangle; annotation?: MapAnnotation };
@@ -58,14 +58,7 @@ export function createAnnotationPanel(
       event.preventDefault();
       const note = input.value.trim();
       if (!note) return;
-      const updated: MapAnnotation = {
-        id: annotation?.id ?? createAnnotationId(),
-        x: bounds.x,
-        y: bounds.y,
-        width: bounds.width,
-        height: bounds.height,
-        note,
-      };
+      const updated = withAnnotationBounds({ id: annotation?.id ?? createAnnotationId(), note }, bounds);
       if (annotation?.note !== note) {
         const after = annotation
           ? state.annotations.map((entry) => entry.id === annotation.id ? updated : entry)

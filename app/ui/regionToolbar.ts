@@ -1,13 +1,13 @@
 import i18next from 'i18next';
 import paper from 'paper';
 
-import { annotationBounds, type MapAnnotation } from '../annotations';
+import { annotationBounds, withAnnotationBounds, type MapAnnotation } from '../annotations';
 import { colors } from '../colors';
 import { Blueprint, restoreBlueprint } from '../blueprints';
 import { emitter } from '../emitter';
 import { layers } from '../layers';
 import { captureRegion, canPlaceRegion, placeRegion, Region, RegionMode } from '../regionEdit';
-import { state } from '../state';
+import { editAnnotations, state } from '../state';
 import { toolState } from '../tools/state';
 import { getInnerDrawableBounds } from './edgeTiles';
 import { isEditorUiVisible } from './leftMenu';
@@ -15,6 +15,7 @@ import { createObjectPreviewAsync } from './createObject';
 import { createBlueprintPanel } from './blueprintPanel';
 import { createAnnotationPanel } from './annotationPanel';
 import { annotationAt } from './annotationOverlay';
+import { initRegionHandles, resizeCursor, resizeEdgesAt, resizeRegionBounds, updateRegionHandles, type ResizeEdges } from './regionHandles';
 import { showToast } from './toast';
 import './regionToolbar.scss';
 
@@ -38,6 +39,7 @@ let mode: RegionMode = 'move';
 let gesture: {
   start: paper.Point;
   region?: Region;
+  resize?: ResizeEdges;
   clickedAnnotation?: MapAnnotation;
   previous: paper.Rectangle | null;
   previousAnnotationId?: string;
@@ -58,9 +60,9 @@ function showSelectionHint() {
     return;
   }
   setHint(selection
-    ? i18next.t(mode === 'move' ? 'region_drag_to_move' : 'region_drag_to_copy', {
+    ? `${i18next.t(mode === 'move' ? 'region_drag_to_move' : 'region_drag_to_copy', {
       width: selection.width, height: selection.height,
-    })
+    })}\n${i18next.t('region_resize_hint')}`
     : i18next.t(state.annotations.length ? 'annotation_select_or_draw' : 'region_draw_box'));
 }
 
@@ -93,13 +95,30 @@ function showSelection(bounds: paper.Rectangle | null, annotationId?: string) {
   selectedAnnotationId = annotationId;
   outline.visible = bounds !== null;
   if (bounds) outline.bounds = bounds;
+  refreshRegionHandles();
   clear.disabled = !bounds && !blueprintPlacement;
   saveBlueprint.disabled = !bounds;
   showSelectionHint();
 }
 
+export function refreshRegionHandles() {
+  updateRegionHandles(selection);
+}
+
 function selectAnnotation(annotation: MapAnnotation) {
   showSelection(annotationBounds(annotation), annotation.id);
+}
+
+export function openAnnotationRegion(annotation: MapAnnotation) {
+  if (toolbar.hidden || !isEditorUiVisible()) return false;
+  if (!active) {
+    toolState.switchToolType('region');
+    toolState.focusOnCanvas(true);
+  }
+  closeRegionPanels();
+  resetGesture();
+  selectAnnotation(annotation);
+  return true;
 }
 
 function showPlacedSelection(region: Region, offset: paper.Point) {
@@ -119,6 +138,7 @@ function resetGesture() {
   preview.matrix.reset();
   preview.visible = false;
   targetOutline.visible = false;
+  paper.view.element.style.cursor = '';
 }
 
 export function cancelRegionDrag() {
@@ -210,8 +230,12 @@ function blueprintOffset(event: paper.MouseEvent) {
 }
 
 export function updateRegionPointer(event: paper.MouseEvent) {
-  if (blueprintPlacement && !toolbar.hidden) {
+  if (toolbar.hidden) return;
+  if (blueprintPlacement) {
     showDestination(blueprintPlacement.region, blueprintOffset(event), true);
+  } else if (!gesture) {
+    const edges = selection && resizeEdgesAt(selection, localPoint(event));
+    paper.view.element.style.cursor = edges ? resizeCursor(edges) : '';
   }
 }
 
@@ -219,6 +243,13 @@ export function startRegionDrag(event: paper.MouseEvent) {
   if (toolbar.hidden) return;
   const start = localPoint(event);
   const limits = getInnerDrawableBounds();
+  const resize = !blueprintPlacement && selection && resizeEdgesAt(selection, start);
+  if (resize) {
+    closeRegionPanels();
+    gesture = { start, resize, clickedAnnotation: annotationAt(start), previous: selection, previousAnnotationId: selectedAnnotationId };
+    paper.view.element.style.cursor = resizeCursor(resize);
+    return;
+  }
   if (start.x < limits.left || start.x >= limits.right || start.y < limits.top || start.y >= limits.bottom) return;
   if (blueprintPlacement) {
     placingBlueprint = true;
@@ -247,8 +278,10 @@ export function updateRegionDrag(event: paper.MouseEvent) {
   }
   if (!gesture) return;
   const point = localPoint(event);
-  const { start, region } = gesture;
-  if (region) {
+  const { start, region, resize, previous, previousAnnotationId } = gesture;
+  if (resize && previous) {
+    showSelection(resizeRegionBounds(previous, resize, point.subtract(start), getInnerDrawableBounds()), previousAnnotationId);
+  } else if (region) {
     const offset = point.subtract(start).round();
     showDestination(region, offset, !offset.isZero());
   } else {
@@ -283,6 +316,18 @@ export function finishRegionDrag(event: paper.MouseEvent) {
     const annotation = gesture.clickedAnnotation;
     resetGesture();
     selectAnnotation(annotation);
+    return;
+  }
+  const { resize, previous, previousAnnotationId } = gesture;
+  if (resize && previous) {
+    const bounds = resizeRegionBounds(previous, resize, delta, getInnerDrawableBounds());
+    resetGesture();
+    if (previousAnnotationId && !bounds.equals(previous)) {
+      editAnnotations(state.annotations.map((annotation) => annotation.id === previousAnnotationId
+        ? withAnnotationBounds(annotation, bounds)
+        : annotation));
+    }
+    showSelection(bounds, previousAnnotationId);
     return;
   }
   if (gesture.region) {
@@ -354,6 +399,7 @@ export function initRegionToolbar(dock: HTMLElement) {
   preview = new paper.Group({ insert: false, applyMatrix: false, locked: true, visible: false, opacity: 0.8 });
   targetOutline = makeOutline('rgba(255, 246, 184, .12)', '#fff6b8');
   layers.mapOverlayLayer.addChildren([outline, preview, targetOutline]);
+  initRegionHandles();
 
   emitter.on('toolSwitched', (tool) => {
     active = tool.type === 'region';
@@ -379,6 +425,7 @@ export function initRegionToolbar(dock: HTMLElement) {
   });
   emitter.on('mapVersionChanged', cancelBlueprintPlacement);
   emitter.on('editorUiChanged', syncRegionToolbar);
+  emitter.on('resize', refreshRegionHandles);
   new MutationObserver(syncRegionToolbar).observe(document.body, { attributeFilter: ['class'] });
   emitter.on('historyUpdate', (action) => {
     if (action === 'undo' || action === 'redo') {

@@ -19,6 +19,11 @@ export function annotationBounds(annotation: MapAnnotation) {
   return new paper.Rectangle(annotation.x, annotation.y, annotation.width, annotation.height);
 }
 
+export function withAnnotationBounds(annotation: Pick<MapAnnotation, 'id' | 'note'>, bounds: paper.Rectangle): MapAnnotation {
+  const { x, y, width, height } = bounds;
+  return { ...annotation, x, y, width, height };
+}
+
 export function translateAnnotation(annotation: MapAnnotation, offset: paper.Point): MapAnnotation {
   return { ...annotation, x: annotation.x + offset.x, y: annotation.y + offset.y };
 }

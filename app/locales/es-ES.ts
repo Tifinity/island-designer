@@ -5,6 +5,7 @@ const esES = {
     annotation_delete: "Eliminar anotación",
     annotation_empty: "Selecciona un área para añadir una nota.",
     annotation_select_or_draw: "Haz clic en una anotación o arrastra para seleccionar un área.",
+    region_resize_hint: "Arrastra un borde o una esquina para ajustar el área.",
     original_editor: "Editor original",
     region_edit: "Editar área",
     region_move: "Mover",

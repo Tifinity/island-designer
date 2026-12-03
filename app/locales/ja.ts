@@ -5,6 +5,7 @@ const ja = {
     annotation_delete: "メモを削除",
     annotation_empty: "範囲を選択してメモを追加します。",
     annotation_select_or_draw: "メモをクリックするか、ドラッグして範囲を選択します。",
+    region_resize_hint: "辺や角をドラッグして範囲を調整できます。",
     original_editor: "元のツール",
     region_edit: "範囲編集",
     region_move: "移動",

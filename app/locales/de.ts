@@ -5,6 +5,7 @@ const de = {
     annotation_delete: "Notiz löschen",
     annotation_empty: "Wähle einen Bereich aus, um eine Notiz hinzuzufügen.",
     annotation_select_or_draw: "Klicke auf eine Notiz oder ziehe einen Auswahlrahmen.",
+    region_resize_hint: "Ziehe eine Kante oder Ecke, um die Größe zu ändern.",
     original_editor: "Original",
     region_edit: "Bereich bearbeiten",
     region_move: "Verschieben",

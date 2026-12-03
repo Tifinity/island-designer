@@ -29,7 +29,7 @@ Each placement has one undo step. The destination terrain and paths are replaced
 
 Use **Save blueprint** on a selection to store reusable terrain, paths, and objects. In any map, open **Area edit → Blueprints**, load a saved blueprint, and click the map to place it. The blueprint library is shared across map slots in this browser.
 
-After selecting an area, open **Annotations** to add a note. Click a note or choose it from **Annotations** to select the same area again. Drag it with **Move** or **Copy** to take the notes along with the terrain and objects. Notes are saved with their map and included in blueprints saved from that area.
+After selecting an area, open **Annotations** to add a note. Click a note on the map to open **Area edit** and select the full area. Drag an edge or corner to adjust its bounds. Drag inside the selection with **Move** or **Copy** to take the notes along with the terrain and objects. Notes are saved with their map and included in blueprints saved from that area.
 
 Use the three **Maps** buttons in the right toolbar to switch between independent autosaves. An empty slot opens a blank map. The previous single autosave is moved to map 1. Map PNG imports and the new-map menu apply to the active slot.
 

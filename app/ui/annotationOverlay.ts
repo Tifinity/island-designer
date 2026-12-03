@@ -9,6 +9,8 @@ import { getInnerDrawableBounds } from './edgeTiles';
 let overlay: paper.Group;
 let labels: { annotation: MapAnnotation; bounds: paper.Rectangle; badge: paper.Group }[] = [];
 let lastScale: paper.Point | null = null;
+let badgesLocked = false;
+let openAnnotation: (annotation: MapAnnotation) => boolean;
 
 function previewText(note: string) {
   const characters = Array.from(note.replace(/\s+/g, ' ').trim());
@@ -43,6 +45,7 @@ function drawAnnotations() {
       strokeScaling: false,
       fillColor: new paper.Color(1, 0.81, 0.35, 0.07),
       insert: false,
+      locked: true,
     });
     const text = new paper.PointText({
       point: [7, 15],
@@ -59,8 +62,11 @@ function drawAnnotations() {
       fillColor: '#fff1b8',
       insert: false,
     });
-    const badge = new paper.Group({ children: [background, text], applyMatrix: false, insert: false });
+    const badge = new paper.Group({ children: [background, text], applyMatrix: false, insert: false, locked: badgesLocked });
     badge.pivot = new paper.Point(0, 0);
+    badge.onMouseDown = (event: paper.MouseEvent) => {
+      if (openAnnotation(annotation)) event.stop();
+    };
     overlay.addChildren([outline, badge]);
     return { annotation, bounds, badge };
   });
@@ -77,9 +83,15 @@ export function annotationAt(point: paper.Point) {
   return undefined;
 }
 
-export function initAnnotationOverlay() {
-  overlay = new paper.Group({ name: 'area-annotations', insert: false, locked: true });
+export function initAnnotationOverlay(selectBadge: (annotation: MapAnnotation) => boolean) {
+  openAnnotation = selectBadge;
+  overlay = new paper.Group({ name: 'area-annotations', insert: false });
   layers.mapOverlayLayer.addChild(overlay);
   emitter.on('annotationsChanged', drawAnnotations);
   emitter.on('resize', resizeAnnotationBadges);
+  emitter.on('toolSwitched', (tool) => {
+    // Region editing resolves badge hits together with drag and resize handles.
+    badgesLocked = tool.type === 'region';
+    labels.forEach(({ badge }) => { badge.locked = badgesLocked; });
+  });
 }

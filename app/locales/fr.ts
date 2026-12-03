@@ -5,6 +5,7 @@ const fr = {
     annotation_delete: "Supprimer",
     annotation_empty: "Sélectionnez une zone pour ajouter une note.",
     annotation_select_or_draw: "Cliquez sur une annotation ou faites glisser pour sélectionner une zone.",
+    region_resize_hint: "Faites glisser un bord ou un coin pour redimensionner.",
     original_editor: "Outil original",
     region_edit: "Modifier une zone",
     region_move: "Déplacer",

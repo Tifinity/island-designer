@@ -5,6 +5,7 @@ const ko = {
     annotation_delete: "메모 삭제",
     annotation_empty: "메모를 추가할 영역을 선택하세요.",
     annotation_select_or_draw: "메모를 클릭하거나 드래그하여 영역을 선택하세요.",
+    region_resize_hint: "가장자리나 모서리를 드래그하여 크기를 조정하세요.",
     original_editor: "원본 도구",
     region_edit: "영역 편집",
     region_move: "이동",

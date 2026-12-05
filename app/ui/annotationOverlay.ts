@@ -7,9 +7,9 @@ import { state } from '../state';
 import { getInnerDrawableBounds } from './edgeTiles';
 
 let overlay: paper.Group;
-let labels: { annotation: MapAnnotation; bounds: paper.Rectangle; badge: paper.Group }[] = [];
+let labels: { annotation: MapAnnotation; bounds: paper.Rectangle; outline: paper.Path; badge: paper.Group }[] = [];
 let lastScale: paper.Point | null = null;
-let badgesLocked = false;
+let regionEditing = false;
 let openAnnotation: (annotation: MapAnnotation) => boolean;
 
 function previewText(note: string) {
@@ -46,6 +46,7 @@ function drawAnnotations() {
       fillColor: new paper.Color(1, 0.81, 0.35, 0.07),
       insert: false,
       locked: true,
+      visible: !regionEditing,
     });
     const text = new paper.PointText({
       point: [7, 15],
@@ -62,13 +63,13 @@ function drawAnnotations() {
       fillColor: '#fff1b8',
       insert: false,
     });
-    const badge = new paper.Group({ children: [background, text], applyMatrix: false, insert: false, locked: badgesLocked });
+    const badge = new paper.Group({ children: [background, text], applyMatrix: false, insert: false, locked: regionEditing });
     badge.pivot = new paper.Point(0, 0);
     badge.onMouseDown = (event: paper.MouseEvent) => {
       if (openAnnotation(annotation)) event.stop();
     };
     overlay.addChildren([outline, badge]);
-    return { annotation, bounds, badge };
+    return { annotation, bounds, outline, badge };
   });
   resizeAnnotationBadges();
 }
@@ -90,8 +91,11 @@ export function initAnnotationOverlay(selectBadge: (annotation: MapAnnotation) =
   emitter.on('annotationsChanged', drawAnnotations);
   emitter.on('resize', resizeAnnotationBadges);
   emitter.on('toolSwitched', (tool) => {
-    // Region editing resolves badge hits together with drag and resize handles.
-    badgesLocked = tool.type === 'region';
-    labels.forEach(({ badge }) => { badge.locked = badgesLocked; });
+    // Region editing owns the selection outline and resolves badge hits itself.
+    regionEditing = tool.type === 'region';
+    labels.forEach(({ outline, badge }) => {
+      outline.visible = !regionEditing;
+      badge.locked = regionEditing;
+    });
   });
 }

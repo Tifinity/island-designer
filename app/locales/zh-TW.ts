@@ -10,7 +10,7 @@ const zhTW = {
     region_edit: "區域編輯",
     region_move: "移動",
     region_copy: "複製",
-    region_clear: "清除選取範圍",
+    region_clear: "取消選取",
     region_draw_box: "在地圖上拖曳以框選區域。",
     region_drag_to_move: "在 {{width}} × {{height}} 選取範圍內拖曳即可移動。",
     region_drag_to_copy: "在 {{width}} × {{height}} 選取範圍內拖曳即可複製。",

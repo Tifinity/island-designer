@@ -10,7 +10,7 @@ const esES = {
     region_edit: "Editar área",
     region_move: "Mover",
     region_copy: "Copiar",
-    region_clear: "Borrar selección",
+    region_clear: "Deseleccionar",
     region_draw_box: "Arrastra sobre el mapa para seleccionar un área.",
     region_drag_to_move: "Arrastra dentro de la selección de {{width}} × {{height}} para moverla.",
     region_drag_to_copy: "Arrastra dentro de la selección de {{width}} × {{height}} para copiarla.",

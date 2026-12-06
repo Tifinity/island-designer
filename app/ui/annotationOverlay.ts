@@ -10,7 +10,23 @@ let overlay: paper.Group;
 let labels: { annotation: MapAnnotation; bounds: paper.Rectangle; outline: paper.Path; badge: paper.Group }[] = [];
 let lastScale: paper.Point | null = null;
 let regionEditing = false;
+let comparingAnnotations = false;
 let openAnnotation: (annotation: MapAnnotation) => boolean;
+
+function annotationOutlinesVisible() {
+  return !regionEditing || comparingAnnotations;
+}
+
+function updateAnnotationOutlines() {
+  const visible = annotationOutlinesVisible();
+  labels.forEach(({ outline }) => { outline.visible = visible; });
+}
+
+export function setAnnotationComparison(enabled: boolean) {
+  if (comparingAnnotations === enabled) return;
+  comparingAnnotations = enabled;
+  updateAnnotationOutlines();
+}
 
 function previewText(note: string) {
   const characters = Array.from(note.replace(/\s+/g, ' ').trim());
@@ -46,7 +62,7 @@ function drawAnnotations() {
       fillColor: new paper.Color(1, 0.81, 0.35, 0.07),
       insert: false,
       locked: true,
-      visible: !regionEditing,
+      visible: annotationOutlinesVisible(),
     });
     const text = new paper.PointText({
       point: [7, 15],
@@ -91,11 +107,9 @@ export function initAnnotationOverlay(selectBadge: (annotation: MapAnnotation) =
   emitter.on('annotationsChanged', drawAnnotations);
   emitter.on('resize', resizeAnnotationBadges);
   emitter.on('toolSwitched', (tool) => {
-    // Region editing owns the selection outline and resolves badge hits itself.
+    // Region editing resolves badge hits together with its selection handles.
     regionEditing = tool.type === 'region';
-    labels.forEach(({ outline, badge }) => {
-      outline.visible = !regionEditing;
-      badge.locked = regionEditing;
-    });
+    updateAnnotationOutlines();
+    labels.forEach(({ badge }) => { badge.locked = regionEditing; });
   });
 }

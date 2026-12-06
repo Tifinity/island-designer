@@ -14,7 +14,7 @@ import { isEditorUiVisible } from './leftMenu';
 import { createObjectPreviewAsync } from './createObject';
 import { createBlueprintPanel } from './blueprintPanel';
 import { createAnnotationPanel } from './annotationPanel';
-import { annotationAt } from './annotationOverlay';
+import { annotationAt, setAnnotationComparison } from './annotationOverlay';
 import { initRegionHandles, resizeCursor, resizeEdgesAt, resizeRegionBounds, updateRegionHandles, type ResizeEdges } from './regionHandles';
 import { showToast } from './toast';
 import './regionToolbar.scss';
@@ -95,6 +95,7 @@ function showSelection(bounds: paper.Rectangle | null, annotationId?: string) {
   selectedAnnotationId = annotationId;
   outline.visible = bounds !== null;
   if (bounds) outline.bounds = bounds;
+  setAnnotationComparison(bounds !== null && annotationId === undefined);
   refreshRegionHandles();
   clear.disabled = !bounds && !blueprintPlacement;
   saveBlueprint.disabled = !bounds;

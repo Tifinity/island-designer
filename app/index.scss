@@ -1,9 +1,44 @@
+:root {
+  /* Animal Crossing: New Horizons palette (aligned with ACNH Catalog) */
+  --acnh-paper: #f7f3e4;
+  --acnh-surface: #fffdf5;
+  --acnh-surface-warm: #f3ecd4;
+  --acnh-surface-mint: #eaf7ef;
+  --acnh-ink: #5a4634;
+  --acnh-ink-strong: #433223;
+  --acnh-muted: #8b7660;
+  --acnh-green: #3da87a;
+  --acnh-green-dark: #2c8a62;
+  --acnh-green-deep: #1f6447;
+  --acnh-mint: #d7f2e5;
+  --acnh-bell: #f2be42;
+  --acnh-bell-deep: #d4961d;
+  --acnh-bell-soft: #fff3c9;
+  --acnh-bell-ink: #8a5612;
+  --acnh-coral: #eb7360;
+  --acnh-coral-soft: #ffece8;
+  --acnh-line: #e4d8bc;
+  --acnh-line-strong: #cbbba0;
+  --acnh-shadow-soft: 0 8px 24px rgba(108, 84, 52, 0.14);
+  --acnh-shadow-float: 0 18px 46px rgba(74, 56, 34, 0.22);
+  --acnh-font: "Hiragino Maru Gothic ProN", "Yuanti SC", "STYuanti-SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "TTNorms", "Quicksand", system-ui, -apple-system, sans-serif;
+}
+
+@keyframes acnh-bubble-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
   overscroll-behavior: none;
-  overflow: hidden,
+  overflow: hidden;
+  font-family: var(--acnh-font);
+  color: var(--acnh-ink);
+  -webkit-font-smoothing: antialiased;
 }
 
 .no-focus-outline a:focus,
@@ -19,12 +54,13 @@ canvas[resize],
 }
 
 .menuBar {
-  background-color: #fefae4; /* paper */
+  background-color: var(--acnh-surface);
   position: fixed;
   top: 0;
   width: 100%;
   height: 60px;
-  box-shadow: 0px 1px 5px rgba(0, 0, 0, 0.2);
+  border-bottom: 2px solid var(--acnh-line);
+  box-shadow: 0 4px 16px rgba(108, 84, 52, 0.10);
 }
 
 .hidden {
@@ -52,28 +88,29 @@ canvas[resize],
   src: url('../static/font/TTNorms-Bold.woff') format('woff');
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap');
 
 #bobContainer {
   display: none;
   opacity: 0;
-  background-color: #f5f3e5;
-  border-radius: 40px;
+  background-color: var(--acnh-surface);
+  border: 2.5px solid var(--acnh-line);
+  border-radius: 32px;
   position: absolute;
-  padding: 50px;
+  padding: 36px 40px;
   margin: auto;
   top: 0;
   right: 0;
   bottom: 0;
   left: 0;
-  width: 200px;
-  height: 200px;
+  width: 220px;
+  height: 210px;
   text-align: center;
-  transition: opacity 0.5s;
-  box-shadow: rgba(0, 0, 0, 0.5) 0 0 20px;
+  transition: opacity 0.35s ease;
+  box-shadow: 0 5px 0 #e2d6b9, var(--acnh-shadow-float);
 }
 #bob {
-  width: 50%;
+  width: 52%;
 }
 
 #ui-container {

@@ -74,19 +74,21 @@
     <link rel="icon" href="./favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" sizes="192x192" href="./favicon-192x192.png" />
     <!-- Preload toolbar icons so they're cached before Paper.js requests them.
-         These match the icons created in app/tools/index.ts (tool-*),
-         app/drawer.ts (menu-undo/redo), and app/ui/leftMenu.ts (menu-help).
-         Update this list if toolbar icons are added/removed/renamed. -->
-    <link rel="preload" href="./static/img/tool-color.png" as="image" />
-    <link rel="preload" href="./static/img/tool-path.png" as="image" />
-    <link rel="preload" href="./static/img/tool-house.png" as="image" />
-    <link rel="preload" href="./static/img/tool-amenities.png" as="image" />
-    <link rel="preload" href="./static/img/tool-construction.png" as="image" />
-    <link rel="preload" href="./static/img/tool-tree.png" as="image" />
-    <link rel="preload" href="./static/img/tool-flower.png" as="image" />
+         These match the original ACNH game icons used across the toolbar & dock. -->
+    <link rel="preload" href="./static/img/acnh/phone-case.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/waterscaping.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/sidewalk.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/dollhouse.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/airport.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/bridge.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/apple-tree.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/pink-tulips.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/nook-help-101.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/leaf.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/town-island.png" as="image" />
+    <link rel="preload" href="./static/img/acnh/nook-room-sketch.png" as="image" />
     <link rel="preload" href="./static/img/menu-undo.png" as="image" />
     <link rel="preload" href="./static/img/menu-redo.png" as="image" />
-    <link rel="preload" href="./static/img/menu-help.png" as="image" />
     <link rel="preload" href="./static/img/ui-plus.png" as="image" />
     <link rel="preload" href="./static/img/ui-minus.png" as="image" />
     <link rel="preload" href="./static/img/menu-drawbrush.png" as="image" />
@@ -98,7 +100,7 @@
       @keyframes fadeout{to{opacity:0}}
       @keyframes bounce{0%,100%{transform:translateY(0) scaleX(1) scaleY(1);animation-timing-function:ease-in}8%{transform:translateY(13.75%) scaleX(1.3) scaleY(0.75);animation-timing-function:cubic-bezier(0.33,1,0.68,1)}30%{transform:translateY(-16px) scaleX(0.9) scaleY(1.1);animation-timing-function:cubic-bezier(0.32,0,0.67,0)}44%{transform:translateY(13.75%) scaleX(1.3) scaleY(0.75);animation-timing-function:ease-out}52%{transform:translateY(0) scaleX(1) scaleY(1)}}
       .skeleton-shimmer{position:relative;overflow:hidden}
-      .skeleton-shimmer::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,#f5f3e5 30%,#ecebd5 50%,#f5f3e5 70%);background-size:200% 200%;animation:shimmer 1.5s ease-in-out infinite}
+      .skeleton-shimmer::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,#fffdf5 30%,#f3ecd4 50%,#fffdf5 70%);background-size:200% 200%;animation:shimmer 1.5s ease-in-out infinite}
       #loading-skeleton.fade-out{animation:fadeout 0.15s ease forwards}
       @keyframes slideInLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
       @keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
@@ -109,9 +111,10 @@
     </style>
     <div id="loading-skeleton" data-nosnippet style="position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center">
       <div style="position:fixed;inset:0;background:#83e1c3"></div>
-      <div class="skeleton-shimmer skeleton-slide-left" style="position:fixed;left:-60px;top:0;width:120px;height:540px;border-radius:0 0 60px 0;background:#f5f3e5"></div>
-      <div class="skeleton-shimmer skeleton-slide-right" style="position:fixed;top:7px;right:8px;width:84px;height:46px;border-radius:23px;background:#f5f3e5"></div>
-      <div class="skeleton-dots" style="display:flex;gap:4px;font-size:32px;color:#57b499;font-weight:bold">
+      <div class="skeleton-shimmer skeleton-slide-left" style="position:fixed;left:-60px;top:0;width:122px;height:546px;border-radius:0 0 60px 0;background:#fffdf5;border-right:3px solid #e4d8bc;border-bottom:3px solid #e4d8bc"></div>
+      <div class="skeleton-shimmer skeleton-slide-right" style="position:fixed;top:7px;right:8px;width:86px;height:48px;border-radius:24px;background:#fffdf5;border:2px solid #e4d8bc"></div>
+      <div class="skeleton-dots" style="display:flex;align-items:center;gap:6px;padding:12px 22px;border-radius:999px;background:#fffdf5;border:2px solid #e4d8bc;box-shadow:0 4px 0 #dfd2b5;font-size:28px;color:#3da87a;font-weight:bold">
+        <img src="./static/img/acnh/leaf.png" alt="" style="width:26px;height:26px;object-fit:contain;margin-right:4px" />
         <span style="animation:bounce 1s ease-in-out infinite">.</span>
         <span style="animation:bounce 1s ease-in-out 0.15s infinite">.</span>
         <span style="animation:bounce 1s ease-in-out 0.3s infinite">.</span>

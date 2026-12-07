@@ -20,55 +20,80 @@ export let mainMenu: paper.Group;
 function createMenuButton(
   name: string,
   img: string,
+  bgColor: string,
   column: number,
   row: number,
   onMouseDown: () => void,
 ) {
   const buttonGroup = new paper.Group();
 
-  const hitSizeHalf = new paper.Point(35, 35);
-  const hitSize = new paper.Size(70, 70);
+  const hitSizeHalf = new paper.Point(36, 36);
+  const hitSize = new paper.Size(72, 72);
 
-  const button = new paper.Raster(img);
-  button.scaling = new paper.Point(0.4, 0.4);
-  button.locked = true;
+  // ACNH NookPhone App Squircle Tile + original game icon
+  const tileGroup = new paper.Group();
+  tileGroup.applyMatrix = false;
+  tileGroup.locked = true;
+
+  const tileShadow = new paper.Path.Rectangle(
+    new paper.Rectangle(-27, -24, 54, 54),
+    new paper.Size(18, 18),
+  );
+  tileShadow.fillColor = new paper.Color(0.35, 0.27, 0.18, 0.18);
+
+  const tileBg = new paper.Path.Rectangle(
+    new paper.Rectangle(-27, -27, 54, 54),
+    new paper.Size(18, 18),
+  );
+  tileBg.fillColor = new paper.Color(bgColor);
+  tileBg.strokeColor = new paper.Color(1, 1, 1, 0.65);
+  tileBg.strokeWidth = 1.5;
+
+  const icon = new paper.Raster(img);
+  icon.scaling = new paper.Point(0.22, 0.22);
+  icon.position = new paper.Point(0, 0);
+
+  tileGroup.addChildren([tileShadow, tileBg, icon]);
 
   const hitTarget = new paper.Path.Rectangle(
-    button.position.subtract(hitSizeHalf),
+    new paper.Point(0, 0).subtract(hitSizeHalf),
     hitSize,
   );
   hitTarget.fillColor = colors.invisible.color;
 
   buttonGroup.applyMatrix = false;
-  buttonGroup.addChildren([hitTarget, button]);
-  buttonGroup.position = new paper.Point(20 + column * 70, row * 70);
+  buttonGroup.addChildren([hitTarget, tileGroup]);
+  buttonGroup.position = new paper.Point(20 + column * 72, row * 72);
 
   buttonGroup.onMouseDown = function () {
     onMouseDown();
   };
 
   buttonGroup.onMouseEnter = function () {
+    if (paper.view?.element) {
+      paper.view.element.style.cursor = 'pointer';
+    }
     mainMenu.data.text.content = name;
 
-    button.position = new paper.Point(0, 0);
-    animatePaper.animate(button, [
+    tileGroup.position = new paper.Point(0, 0);
+    animatePaper.animate(tileGroup, [
       {
         properties: {
-          position: { y: '-5' },
+          position: { y: '-6' },
           scale: 1.1,
         },
         settings: {
-          duration: 60,
-          easing: 'linear',
+          duration: 70,
+          easing: 'easeOutQuad',
         },
       },
       {
         properties: {
-          position: { y: '+7' },
+          position: { y: '+8' },
         },
         settings: {
-          duration: 60,
-          easing: 'linear',
+          duration: 70,
+          easing: 'easeInQuad',
         },
       },
       {
@@ -77,19 +102,22 @@ function createMenuButton(
         },
         settings: {
           duration: 120,
-          easing: 'linear',
+          easing: 'easeOutQuad',
         },
       },
     ]);
   };
   buttonGroup.onMouseLeave = function () {
-    animatePaper.animate(button, {
+    if (paper.view?.element && paper.view.element.style.cursor === 'pointer') {
+      paper.view.element.style.cursor = '';
+    }
+    animatePaper.animate(tileGroup, {
       properties: {
         scale: 1,
       },
       settings: {
-        duration: 60,
-        easing: 'linear',
+        duration: 80,
+        easing: 'easeOutQuad',
       },
     });
   };
@@ -102,13 +130,14 @@ export function showMainMenu(isShown: boolean) {
     if (!isShown) {
       return;
     }
-    mainMenu = renderModal(i18next.t('mainmenu'), 260, 370, () => {
+    mainMenu = renderModal(i18next.t('mainmenu'), 268, 384, () => {
       showMainMenu(false);
     });
 
     const saveButton = createMenuButton(
       i18next.t('save_image'),
-      'static/img/menu-save.png',
+      'static/img/acnh/nook-camera.png',
+      '#d5bdf2',
       0, 0,
       () => {
         trackMainMenuAction('save');
@@ -117,7 +146,8 @@ export function showMainMenu(isShown: boolean) {
     );
     const loadButton = createMenuButton(
       i18next.t('load_map'),
-      'static/img/menu-open.png',
+      'static/img/acnh/nook-map.png',
+      '#a8e4cb',
       1, 0,
       () => {
         trackMainMenuAction('open');
@@ -126,7 +156,8 @@ export function showMainMenu(isShown: boolean) {
     );
     const newButton = createMenuButton(
       i18next.t('new_map'),
-      'static/img/menu-new.png',
+      'static/img/acnh/nook-island-designer.png',
+      '#f8c37c',
       2, 0,
       () => {
         trackMainMenuAction('new_map');
@@ -137,12 +168,17 @@ export function showMainMenu(isShown: boolean) {
     );
     const switchButton = createMenuButton(
       i18next.t('tracing_overlay'),
-      'static/img/menu-overlay.png', 0, 1,
-      () => { trackMainMenuAction('overlay'); showSwitchModal(true); });
+      'static/img/acnh/nook-room-sketch.png',
+      '#a3d6f5',
+      0, 1,
+      () => { trackMainMenuAction('overlay'); showSwitchModal(true); },
+    );
 
     const upgradeButton = createMenuButton(
       i18next.t('upgrade_to_v2'),
-      'static/img/menu-upgrade.png', 0, 1,
+      'static/img/acnh/nook-hhn.png',
+      '#f7a6a6',
+      0, 1,
       () => {
         trackMainMenuAction('upgrade_v2');
         OpenConvertModal();
@@ -153,7 +189,9 @@ export function showMainMenu(isShown: boolean) {
 
     const settingsButton = createMenuButton(
       i18next.t('settings'),
-      'static/img/menu-settings.png', 0, 1,
+      'static/img/acnh/nook-passport.png',
+      '#f7e07f',
+      0, 1,
       () => {
         trackMainMenuAction('settings');
         OpenSettingsModal();
@@ -167,7 +205,7 @@ export function showMainMenu(isShown: boolean) {
       let col = 0;
       for (const btn of row1Buttons) {
         if (btn.visible) {
-          btn.position = new paper.Point(20 + col * 70, 1 * 70);
+          btn.position = new paper.Point(20 + col * 72, 1 * 72);
           col++;
         }
       }
@@ -183,13 +221,14 @@ export function showMainMenu(isShown: boolean) {
 
     const twitterButton = createMenuButton(
       i18next.t('twitter'),
-      'static/img/menu-twitt.png',
+      'static/img/acnh/nook-friends.png',
+      '#b5e396',
       0, 3,
       () => {
         window.open('https://twitter.com/island_designer', '_blank');
       },
     );
-    twitterButton.position = new paper.Point(0, 210);
+    twitterButton.position = new paper.Point(20, 198);
 
     mainMenu.data.contents.addChildren([
       saveButton,

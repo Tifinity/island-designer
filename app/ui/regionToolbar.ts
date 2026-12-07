@@ -3,6 +3,7 @@ import paper from 'paper';
 
 import { annotationBounds, withAnnotationBounds, type MapAnnotation } from '../annotations';
 import { colors } from '../colors';
+import { imgPath } from '../constants';
 import { Blueprint, restoreBlueprint } from '../blueprints';
 import { emitter } from '../emitter';
 import { layers } from '../layers';
@@ -66,18 +67,24 @@ function showSelectionHint() {
     : i18next.t(state.annotations.length ? 'annotation_select_or_draw' : 'region_draw_box'));
 }
 
+function setButtonLabel(button: HTMLButtonElement, text: string) {
+  const label = button.querySelector('.region-toolbar__label');
+  if (label) label.textContent = text;
+  else button.textContent = text;
+}
+
 function updateControls() {
   toolbar.classList.toggle('region-toolbar--active', active);
-  toggle.textContent = i18next.t('region_edit');
+  setButtonLabel(toggle, i18next.t('region_edit'));
   toggle.setAttribute('aria-pressed', String(active));
-  move.textContent = i18next.t('region_move');
+  setButtonLabel(move, i18next.t('region_move'));
   move.setAttribute('aria-pressed', String(mode === 'move'));
-  copy.textContent = i18next.t('region_copy');
+  setButtonLabel(copy, i18next.t('region_copy'));
   copy.setAttribute('aria-pressed', String(mode === 'copy'));
-  clear.textContent = i18next.t(blueprintPlacement ? 'blueprint_cancel_placement' : 'region_clear');
-  saveBlueprint.textContent = i18next.t('blueprint_save_region');
-  library.textContent = i18next.t('blueprint_library');
-  annotationButton.textContent = i18next.t('annotation_title');
+  setButtonLabel(clear, i18next.t(blueprintPlacement ? 'blueprint_cancel_placement' : 'region_clear'));
+  setButtonLabel(saveBlueprint, i18next.t('blueprint_save_region'));
+  setButtonLabel(library, i18next.t('blueprint_library'));
+  setButtonLabel(annotationButton, i18next.t('annotation_title'));
   move.hidden = copy.hidden = clear.hidden = saveBlueprint.hidden = library.hidden = annotationButton.hidden = hint.hidden = !active;
   clear.disabled = !selection && !blueprintPlacement;
   saveBlueprint.disabled = !selection;
@@ -355,26 +362,36 @@ export function initRegionToolbar(dock: HTMLElement) {
   const actions = document.createElement('div');
   actions.className = 'region-toolbar__actions';
   actions.setAttribute('role', 'group');
-  const button = (onClick: () => void) => {
+  const button = (iconFile: string, onClick: () => void, extraClass?: string) => {
     const element = document.createElement('button');
     element.type = 'button';
+    if (extraClass) element.className = extraClass;
+    const icon = document.createElement('img');
+    icon.src = `${imgPath}acnh/${iconFile}`;
+    icon.alt = '';
+    icon.className = 'region-toolbar__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.decoding = 'async';
+    const textSpan = document.createElement('span');
+    textSpan.className = 'region-toolbar__label';
+    element.append(icon, textSpan);
     element.addEventListener('click', onClick);
     actions.appendChild(element);
     return element;
   };
-  toggle = button(() => toolState.switchToolType(active ? previousTool : 'region'));
-  move = button(() => { cancelBlueprintPlacement(); mode = 'move'; updateControls(); });
-  copy = button(() => { cancelBlueprintPlacement(); mode = 'copy'; updateControls(); });
-  clear = button(clearRegionSelection);
+  toggle = button('nook-room-sketch.png', () => toolState.switchToolType(active ? previousTool : 'region'), 'region-toolbar__toggle');
+  move = button('construction-kit.png', () => { cancelBlueprintPlacement(); mode = 'move'; updateControls(); });
+  copy = button('customization-kit.png', () => { cancelBlueprintPlacement(); mode = 'copy'; updateControls(); });
+  clear = button('nook-rescue.png', clearRegionSelection, 'region-toolbar__danger');
   blueprintPanel = createBlueprintPanel(() => selection && captureRegion(selection), startBlueprintPlacement);
   annotationPanel = createAnnotationPanel(
     () => selection && { bounds: selection, annotation: state.annotations.find(({ id }) => id === selectedAnnotationId) },
     selectAnnotation,
     () => showSelection(selection),
   );
-  saveBlueprint = button(() => { annotationPanel.close(); blueprintPanel.openSave(); });
-  library = button(() => { annotationPanel.close(); blueprintPanel.openLibrary(); });
-  annotationButton = button(() => {
+  saveBlueprint = button('diy-recipe.png', () => { annotationPanel.close(); blueprintPanel.openSave(); });
+  library = button('nook-diy-plus.png', () => { annotationPanel.close(); blueprintPanel.openLibrary(); });
+  annotationButton = button('nook-chat-log.png', () => {
     blueprintPanel.close();
     cancelBlueprintPlacement();
     annotationPanel.open();

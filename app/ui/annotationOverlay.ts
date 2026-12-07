@@ -56,27 +56,29 @@ function drawAnnotations() {
     const bounds = annotationBounds(annotation);
     const outline = new paper.Path.Rectangle({
       rectangle: bounds,
-      strokeColor: '#f0bc40',
-      strokeWidth: 1.6,
+      strokeColor: '#f2be42',
+      strokeWidth: 1.8,
       strokeScaling: false,
-      fillColor: new paper.Color(1, 0.81, 0.35, 0.07),
+      fillColor: new paper.Color(0.95, 0.75, 0.26, 0.10),
       insert: false,
       locked: true,
       visible: annotationOutlinesVisible(),
     });
     const text = new paper.PointText({
-      point: [7, 15],
-      fillColor: '#514b3d',
-      fontFamily: 'system-ui, sans-serif',
+      point: [9, 15.5],
+      fillColor: '#433223',
+      fontFamily: '"Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", system-ui, sans-serif',
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: '700',
       content: previewText(annotation.note),
       insert: false,
     });
     const background = new paper.Path.Rectangle({
-      rectangle: new paper.Rectangle(0, 0, text.bounds.right + 7, 21),
-      radius: new paper.Size(5, 5),
-      fillColor: '#fff1b8',
+      rectangle: new paper.Rectangle(0, 0, text.bounds.right + 9, 23),
+      radius: new paper.Size(11, 11),
+      fillColor: '#fffdf5',
+      strokeColor: '#f2be42',
+      strokeWidth: 1.8,
       insert: false,
     });
     const badge = new paper.Group({ children: [background, text], applyMatrix: false, insert: false, locked: regionEditing });

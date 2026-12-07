@@ -23,9 +23,9 @@ let drawBrushButton: paper.Group;
 function brushLineButton(path, onPress) {
   const icon = new paper.Raster(path);
   icon.scaling = new paper.Point(0.45, 0.45);
-  return createButton(icon, 20, onPress, {
-    highlightedColor: colors.paperOverlay.color,
-    selectedColor: colors.yellow.color,
+  return createButton(icon, 19, onPress, {
+    highlightedColor: new paper.Color('#eaf7ef'),
+    selectedColor: new paper.Color('#f7dc73'),
   });
 }
 function update() {
@@ -104,7 +104,8 @@ export function showBrushSizeUI(isShown) {
       ),
       new Size(backingWidth / 2, backingWidth / 2),
     );
-    brushLineBacking.strokeColor = colors.paperOverlay2.color;
+    brushLineBacking.fillColor = new paper.Color('#f7f3e4');
+    brushLineBacking.strokeColor = new paper.Color('#e4d8bc');
     brushLineBacking.strokeWidth = 2;
     brushLineBacking.position = incrementControl.position.add(new Point(0, 136));
 

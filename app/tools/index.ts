@@ -36,7 +36,15 @@ import { setEdgeTilesInteractive, getInnerDrawableBounds } from '../ui/edgeTiles
 import { trackMiscAction, trackObjectPlacement } from '../analytics';
 import { startRegionDrag, updateRegionDrag, finishRegionDrag, updateRegionPointer } from '../ui/regionToolbar';
 
-const toolPrefix = 'tool-';
+const ACNH_TOOL_ICONS: Record<string, { file: string; scale: number; offset?: [number, number] }> = {
+  color: { file: 'acnh/waterscaping.png', scale: 0.27 },
+  path: { file: 'acnh/sidewalk.png', scale: 0.23 },
+  house: { file: 'acnh/dollhouse.png', scale: 0.26 },
+  amenities: { file: 'acnh/airport.png', scale: 0.105 },
+  construction: { file: 'acnh/bridge.png', scale: 0.26 },
+  tree: { file: 'acnh/apple-tree.png', scale: 0.26 },
+  flower: { file: 'acnh/pink-tulips.png', scale: 0.25 },
+};
 
 function isOutOfIslandBounds(event): boolean {
   if (!isV2Map()) return false;
@@ -368,9 +376,11 @@ export function initTools() {
             const colorData = colors[colorKey];
             const paintCircle = new paper.Path.Circle(
               new paper.Point(0, 0),
-              16,
+              15.5,
             );
             paintCircle.fillColor = colorData.color;
+            paintCircle.strokeColor = new paper.Color(0.26, 0.20, 0.14, 0.24);
+            paintCircle.strokeWidth = 1.5;
             paintCircle.locked = true;
             return createButton(paintCircle, 20, () => {
               updatePaintColor(colorData);
@@ -476,16 +486,18 @@ export function initTools() {
             if (colorKey === colors.pathEraser.key) {
               buttonIcon = new paper.Group();
               const eraserImg = new paper.Raster(
-                `${imgPath + toolPrefix}eraser.png`,
+                `${imgPath}acnh/broom.png`,
               );
-              eraserImg.scaling = new paper.Point(0.35, 0.35);
+              eraserImg.scaling = new paper.Point(0.30, 0.30);
               buttonIcon.addChildren([eraserImg]);
             } else {
               const paintCircle = new paper.Path.Circle(
                 new paper.Point(0, 0),
-                16,
+                15.5,
               );
               paintCircle.fillColor = colorData.color;
+              paintCircle.strokeColor = new paper.Color(0.26, 0.20, 0.14, 0.24);
+              paintCircle.strokeWidth = 1.5;
               paintCircle.locked = true;
               buttonIcon = paintCircle;
             }
@@ -673,17 +685,19 @@ export function initTools() {
 
     if (!def.icon) return;
 
-    const tool = new paper.Raster(`${imgPath + toolPrefix + def.icon}.png`);
+    const acnhIcon = ACNH_TOOL_ICONS[def.icon];
+    const tool = new paper.Raster(
+      acnhIcon ? `${imgPath}${acnhIcon.file}` : `${imgPath}tool-${def.icon}.png`,
+    );
 
-    const button = createButton(tool, 20, () => {
+    const button = createButton(tool, 21, () => {
       toolState.switchToolType(toolType);
     });
-    switch (def.icon) {
-      case 'color':
-        tool.position = new paper.Point(-8, 0);
-        break;
+    if (acnhIcon?.offset) {
+      tool.position = new paper.Point(acnhIcon.offset[0], acnhIcon.offset[1]);
     }
-    tool.scaling = new paper.Point(0.4, 0.4);
+    const s = acnhIcon ? acnhIcon.scale : 0.4;
+    tool.scaling = new paper.Point(s, s);
 
     addToLeftToolMenu(button);
     def.icon = button;
@@ -697,7 +711,7 @@ export function initTools() {
     if (!WIP_HIDE_EDGE_TOOL) {
       const edgeDef = toolCategoryDefinition.edge;
 
-      const tool = new paper.Raster(`${imgPath + toolPrefix}island.png`);
+      const tool = new paper.Raster(`${imgPath}tool-island.png`);
       const edgeButton = createButton(tool, 20, () => {
         toolState.switchToolType('edge');
       });

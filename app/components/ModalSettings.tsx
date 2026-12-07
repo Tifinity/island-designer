@@ -1,15 +1,14 @@
 import React, { useState, useRef } from 'react';
 import Modal from 'react-modal';
 import AppModal from './AppModal';
-import { Box, Flex, Heading, Text } from '@theme-ui/components';
+import { Box, Flex, Heading, Image, Text } from '@theme-ui/components';
 import i18next from 'i18next';
-import { colors } from '../colors';
 import { trackLanguageChange } from '../analytics';
 import './modal.scss';
 
 const customStyles: Modal.Styles = {
   overlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(54, 42, 28, 0.46)',
     zIndex: 100,
     display: 'flex',
     alignItems: 'center',
@@ -18,14 +17,15 @@ const customStyles: Modal.Styles = {
   content: {
     position: 'relative',
     inset: 'auto',
-    border: 'none',
-    borderRadius: '16px',
-    padding: '24px',
-    maxWidth: '400px',
+    border: '2.5px solid #e4d8bc',
+    borderRadius: '26px',
+    padding: '0',
+    maxWidth: '420px',
     width: '90%',
-    backgroundColor: colors.paper.cssColor,
-    overflow: 'auto',
-    maxHeight: '80vh',
+    backgroundColor: '#fffdf5',
+    boxShadow: '0 5px 0 #e2d6b9, 0 18px 46px rgba(74, 56, 34, 0.24)',
+    overflow: 'hidden',
+    maxHeight: '82vh',
   },
 };
 
@@ -97,22 +97,37 @@ function ModalSettings() {
         closeTimeoutMS={200}
         ariaHideApp={false}
       >
-        <Heading m={2} sx={{ textAlign: 'center' }}>
-          {i18next.t('settings')}
-        </Heading>
+        <Flex
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            py: '14px',
+            px: '20px',
+            backgroundColor: '#f3ecd4',
+            borderBottom: '2px dashed #e4d8bc',
+          }}
+        >
+          <Image
+            src="static/img/acnh/nook-passport.png"
+            sx={{ width: 26, height: 26, objectFit: 'contain' }}
+          />
+          <Heading sx={{ textAlign: 'center', fontSize: '20px', color: '#433223' }}>
+            {i18next.t('settings')}
+          </Heading>
+        </Flex>
 
-        <Box sx={{ mb: 3 }}>
-          <Flex sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-            <Flex sx={{ alignItems: 'center', gap: '6px' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="12" r="10" stroke={colors.text.cssColor} strokeWidth="2" />
-                <ellipse cx="12" cy="12" rx="4" ry="10" stroke={colors.text.cssColor} strokeWidth="2" />
-                <line x1="2" y1="12" x2="22" y2="12" stroke={colors.text.cssColor} strokeWidth="2" />
-              </svg>
+        <Box sx={{ p: '22px 24px 26px' }}>
+          <Flex sx={{ alignItems: 'center', justifyContent: 'space-between', gap: '12px', mb: 2 }}>
+            <Flex sx={{ alignItems: 'center', gap: '8px' }}>
+              <Image
+                src="static/img/acnh/globe.png"
+                sx={{ width: 24, height: 24, objectFit: 'contain' }}
+              />
               <Text sx={{
-                fontFamily: 'Quicksand, sans-serif',
-                color: colors.text.cssColor,
-                fontSize: '16px',
+                fontFamily: 'body',
+                color: '#433223',
+                fontSize: '15px',
                 fontWeight: 'bold',
               }}>
                 {i18next.t('settings_language')}
@@ -122,15 +137,17 @@ function ModalSettings() {
               defaultValue={currentLang}
               onChange={handleLanguageChange}
               style={{
-                fontFamily: 'Quicksand, sans-serif',
+                fontFamily: 'var(--acnh-font, sans-serif)',
                 fontSize: '14px',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                border: `2px solid ${colors.paperOverlay2.cssColor}`,
-                backgroundColor: colors.white.cssColor,
-                color: colors.text.cssColor,
+                fontWeight: 700,
+                padding: '7px 30px 7px 14px',
+                borderRadius: '13px',
+                border: '2px solid #e4d8bc',
+                backgroundColor: '#fffefb',
+                color: '#433223',
                 cursor: 'pointer',
                 outline: 'none',
+                boxShadow: '0 2px 0 #e2d6b9',
               }}
             >
               {LANGUAGE_OPTIONS.map((opt) => (
@@ -142,27 +159,34 @@ function ModalSettings() {
           </Flex>
 
           {showRestart && (
-            <>
+            <Box
+              sx={{
+                mt: 3,
+                p: '10px 14px',
+                borderRadius: '14px',
+                backgroundColor: '#eaf7ef',
+                border: '1.5px solid #a8d9ba',
+              }}
+            >
               <Text sx={{
-                fontFamily: 'Quicksand, sans-serif',
-                color: '#1976D2',
+                fontFamily: 'body',
+                color: '#1f6447',
                 fontWeight: 'bold',
                 fontSize: '13px',
-                mt: 1,
               }}>
                 {restartMessage}
               </Text>
               {TRANSLATION_DISCLAIMER[selectedLang] && (
                 <Text sx={{
-                  fontFamily: 'Quicksand, sans-serif',
-                  color: colors.secondaryText.cssColor,
-                  fontSize: '11px',
+                  fontFamily: 'body',
+                  color: '#8b7660',
+                  fontSize: '11.5px',
                   mt: 1,
                 }}>
                   {TRANSLATION_DISCLAIMER[selectedLang]}
                 </Text>
               )}
-            </>
+            </Box>
           )}
         </Box>
       </AppModal>

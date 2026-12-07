@@ -1,5 +1,4 @@
 import paper from 'paper';
-import { colors } from '../colors';
 import { objectMap } from '../helpers/objectMap';
 
 export type Options = {
@@ -40,26 +39,41 @@ export function createMenu(items, options: Options): paper.Group {
       horizontal ? menuShortDimension : menuLongDimension,
     ),
     new paper.Size(
-      Math.min(columnSpacing / 2, 30),
-      Math.min(columnSpacing / 2, 30),
+      Math.min(columnSpacing / 2, 26),
+      Math.min(columnSpacing / 2, 26),
     ),
   );
-  backing.fillColor = colors.paper.color;
+  backing.fillColor = new paper.Color('#fffdf5');
+  backing.strokeColor = new paper.Color('#e4d8bc');
+  backing.strokeWidth = 2;
+  backing.shadowColor = new paper.Color(0.24, 0.36, 0.30, 0.20);
+  backing.shadowBlur = 12;
+  backing.shadowOffset = new paper.Point(0, 4);
 
   let triangle: paper.Path.RegularPolygon;
+  let triangleBorder: paper.Path.RegularPolygon;
   if (!noPointer) {
-    triangle = new paper.Path.RegularPolygon(new paper.Point(0, 0), 3, 14);
-    triangle.fillColor = colors.paper.color;
+    triangleBorder = new paper.Path.RegularPolygon(new paper.Point(0, 0), 3, 15);
+    triangleBorder.fillColor = new paper.Color('#e4d8bc');
+    triangleBorder.rotate(-90);
+    triangleBorder.scale(0.52, 1);
+    triangleBorder.position = triangleBorder.position.subtract(
+      new paper.Point(30 + 4.5, 0),
+    );
+
+    triangle = new paper.Path.RegularPolygon(new paper.Point(0, 0), 3, 13.5);
+    triangle.fillColor = new paper.Color('#fffdf5');
     triangle.rotate(-90);
     triangle.scale(0.5, 1);
-    // respond to horizontal
     triangle.position = triangle.position.subtract(
-      new paper.Point(30 + 3.5, 0),
+      new paper.Point(30 + 2.5, 0),
     );
+    iconMenu.addChildren([triangleBorder, backing, triangle]);
   } else {
     triangle = new paper.Path();
+    triangleBorder = new paper.Path();
+    iconMenu.addChildren([backing, triangle]);
   }
-  iconMenu.addChildren([backing, triangle]);
 
   const buttonMap = objectMap(items, (item) => {
     const column = Math.floor(i / perColumn);
@@ -83,6 +97,9 @@ export function createMenu(items, options: Options): paper.Group {
     },
     setPointer(distance: number) {
       triangle.position = triangle.position.add(new paper.Point(0, distance));
+      if (!noPointer) {
+        triangleBorder.position = triangleBorder.position.add(new paper.Point(0, distance));
+      }
     },
   };
 

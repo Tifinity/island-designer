@@ -1,7 +1,6 @@
 // @ts-nocheck
 import paper from 'paper';
 import { layers } from '../layers';
-import { colors } from '../colors';
 import { emitter } from '../emitter';
 import { createButton } from './createButton';
 import { rotateObject, changeBridgeLength } from './createObject';
@@ -140,21 +139,26 @@ export function initObjectPanel() {
   panelGroup = new paper.Group();
   panelGroup.applyMatrix = false;
 
-  // Panel backing - rounded rect
+  // Panel backing - ACNH floating cream card
   const backing = new paper.Path.Rectangle(
-    new paper.Rectangle(-115, -25, 230, 85),
-    new paper.Size(20, 20),
+    new paper.Rectangle(-115, -26, 230, 88),
+    new paper.Size(22, 22),
   );
-  backing.fillColor = colors.paper.color;
+  backing.fillColor = new paper.Color('#fffdf5');
+  backing.strokeColor = new paper.Color('#e4d8bc');
+  backing.strokeWidth = 2;
+  backing.shadowColor = new paper.Color(0.24, 0.36, 0.30, 0.22);
+  backing.shadowBlur = 12;
+  backing.shadowOffset = new paper.Point(0, 4);
 
   // Title
   titleText = new paper.PointText({
-    point: new paper.Point(0, -5),
+    point: new paper.Point(0, -6),
     justification: 'center',
     fontSize: 13,
-    fontFamily: 'TTNorms, sans-serif',
+    fontFamily: '"Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", "TTNorms", sans-serif',
     fontWeight: 'bold',
-    fillColor: colors.text.color,
+    fillColor: new paper.Color('#433223'),
     content: '',
   });
 

@@ -2,9 +2,19 @@ import i18next from 'i18next';
 import paper from 'paper';
 
 import { createAnnotationId, withAnnotationBounds, type MapAnnotation } from '../annotations';
+import { imgPath } from '../constants';
 import { editAnnotations, state } from '../state';
 
 type AnnotationSelection = { bounds: paper.Rectangle; annotation?: MapAnnotation };
+
+function titleIcon(file: string) {
+  const img = document.createElement('img');
+  img.src = `${imgPath}acnh/${file}`;
+  img.alt = '';
+  img.className = 'annotation-panel__title-icon';
+  img.setAttribute('aria-hidden', 'true');
+  return img;
+}
 
 export function createAnnotationPanel(
   getSelection: () => AnnotationSelection | null,
@@ -20,9 +30,10 @@ export function createAnnotationPanel(
     element.replaceChildren();
   }
 
-  function button(label: string, onClick?: () => void) {
+  function button(label: string, onClick?: () => void, className?: string) {
     const item = document.createElement('button');
     item.type = 'button';
+    if (className) item.className = className;
     item.textContent = i18next.t(label);
     if (onClick) item.addEventListener('click', onClick);
     return item;
@@ -43,7 +54,7 @@ export function createAnnotationPanel(
     });
     const actions = document.createElement('div');
     actions.className = 'annotation-panel__header';
-    const save = button('annotation_save');
+    const save = button('annotation_save', undefined, 'acnh-panel-btn--primary');
     save.type = 'submit';
     actions.append(save);
     if (annotation) {
@@ -51,7 +62,7 @@ export function createAnnotationPanel(
         editAnnotations(state.annotations.filter(({ id }) => id !== annotation.id));
         clearAnnotation();
         close();
-      }));
+      }, 'acnh-panel-btn--danger'));
     }
     form.append(label, actions);
     form.addEventListener('submit', (event) => {
@@ -80,7 +91,7 @@ export function createAnnotationPanel(
     const heading = document.createElement('div');
     heading.className = 'annotation-panel__header';
     const title = document.createElement('strong');
-    title.textContent = i18next.t('annotation_title');
+    title.append(titleIcon('nook-chat-log.png'), document.createTextNode(i18next.t('annotation_title')));
     heading.append(title, button('blueprint_close', close));
     element.append(heading);
 
@@ -89,6 +100,7 @@ export function createAnnotationPanel(
     if (editor) element.append(editor.form);
     if (!editor && !state.annotations.length) {
       const hint = document.createElement('p');
+      hint.className = 'annotation-panel__empty';
       hint.textContent = i18next.t('annotation_empty');
       element.append(hint);
     }

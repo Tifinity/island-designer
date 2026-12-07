@@ -16,12 +16,13 @@ function pixelScale() {
 export function initRegionHandles() {
   handles = new paper.Group({ name: 'region-resize-handles', insert: false, locked: true, visible: false });
   for (let index = 0; index < 4; index += 1) {
-    handles.addChild(new paper.Path.Rectangle({
-      rectangle: [0, 0, 1, 1],
+    handles.addChild(new paper.Path.Circle({
+      center: [0, 0],
+      radius: 0.5,
       insert: false,
-      fillColor: '#fff2a1',
-      strokeColor: '#705618',
-      strokeWidth: 1,
+      fillColor: '#fffdf5',
+      strokeColor: '#d4961d',
+      strokeWidth: 2,
       strokeScaling: false,
     }));
   }

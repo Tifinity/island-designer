@@ -3,7 +3,6 @@ import AppModal from './AppModal';
 import paper from 'paper';
 import {Box, Button, Image, Flex, Grid, Heading, Text} from '@theme-ui/components'
 import i18next from 'i18next';
-import { colors } from '../colors';
 import { originalEditorUrl } from '../constants';
 import { showToast } from '../ui/toast';
 import './modal.scss';
@@ -67,7 +66,7 @@ import {
   skipWizard,
 } from '../ui/mapSelectionWizard';
 
-const shadowColor = "rgba(75, 59, 50, 0.3)" // offblack
+const shadowColor = "rgba(54, 42, 28, 0.46)" // warm ACNH backdrop
 
 // Helper to create options array from asset indices
 function createOptionsFromAssets(assetIndices: number[]): OptionConfig[] {
@@ -766,16 +765,18 @@ export default function ModalMapSelect(){
           ref={refCallback}
           p={3}
           sx={{
-            backgroundColor : colors.paper.cssColor,
-            border: 0,
-            borderRadius: hasHeader ? 8 : 60,
+            backgroundColor: '#fffdf5',
+            border: '2.5px solid #e4d8bc',
+            borderRadius: hasHeader ? 24 : 36,
+            boxShadow: '0 6px 0 #e2d6b9, 0 20px 50px rgba(74, 56, 34, 0.24)',
             flexDirection: 'column',
             overflow: 'auto',
           }}>
           {hasHeader && (
             <Box p={2} sx={{
-              backgroundColor: colors.level3.cssColor,
-              borderRadius: '30px 4px 4px 30px',
+              backgroundColor: '#3da87a',
+              borderRadius: '26px 8px 8px 26px',
+              boxShadow: '0 3px 0 #2c8a62',
             }}>
               <Image variant='block' sx={{width: 150, maxWidth: '100%', aspectRatio: '300 / 60'}} src='static/img/nook-inc-white.png'/>
             </Box>
@@ -783,8 +784,9 @@ export default function ModalMapSelect(){
           <IslandLayoutSelector wizardState={wizardState} edgeTileRaster={edgeTileRaster} />
           {hasHeader && (
             <Box p={3} sx={{
-              backgroundColor: colors.level3.cssColor,
-              borderRadius: '4px 30px 30px 4px',
+              backgroundColor: '#3da87a',
+              borderRadius: '8px 26px 26px 8px',
+              boxShadow: '0 3px 0 #2c8a62',
             }} />
           )}
         </Flex>
@@ -903,9 +905,30 @@ function IslandLayoutSelector({ wizardState, edgeTileRaster }: { wizardState: Wi
 function EntryPointStep() {
   return (
     <>
-      <Heading m={2} sx={{textAlign: 'center'}}>{i18next.t('create_new_map')}</Heading>
-      <Box sx={{ textAlign: 'center' }}>
-        <a href={originalEditorUrl} target="_blank" rel="noopener noreferrer" style={{ color: colors.text.cssColor }}>
+      <Flex sx={{ alignItems: 'center', justifyContent: 'center', gap: '8px', m: 2 }}>
+        <Image src="static/img/acnh/nook-island-designer.png" sx={{ width: 32, height: 32, objectFit: 'contain' }} />
+        <Heading sx={{ textAlign: 'center', color: '#433223' }}>{i18next.t('create_new_map')}</Heading>
+      </Flex>
+      <Box sx={{ textAlign: 'center', mb: 1 }}>
+        <a
+          href={originalEditorUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '4px 12px',
+            borderRadius: '999px',
+            border: '1.5px solid #e4d8bc',
+            backgroundColor: '#f7f3e4',
+            color: '#5a4634',
+            fontSize: '13px',
+            fontWeight: 700,
+            textDecoration: 'none',
+          }}
+        >
+          <img src="static/img/acnh/leaf.png" alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} />
           {i18next.t('original_editor')}
         </a>
       </Box>
@@ -1049,7 +1072,7 @@ function ScreenshotStep({ onBack }: { onBack: () => void }) {
       <>
         <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
           <Button variant='icon' onClick={() => setShowTips(false)}>
-            <Image src='static/img/back.png' />
+            <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
           </Button>
         </Box>
         <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('screenshot_tips_title')}</Heading>
@@ -1081,7 +1104,7 @@ function ScreenshotStep({ onBack }: { onBack: () => void }) {
     <Box sx={{ maxWidth: 480 }}>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={onBack}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', my: 3 }}>
@@ -1130,23 +1153,25 @@ function ScreenshotStep({ onBack }: { onBack: () => void }) {
           variant='primary'
           onClick={handleGenerate}
           sx={{
-            bg: 'rgba(66, 187, 243, 0.9)',
+            bg: '#3da87a',
+            border: '2px solid #2c8a62',
+            boxShadow: '0 3px 0 #1f6447',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: 2,
-            px: 3,
+            px: 4,
             py: 2,
-            borderRadius: 30,
+            borderRadius: 999,
             cursor: 'pointer',
             fontFamily: 'heading',
             fontSize: 2,
-            color: 'white',
-            '&:hover': { bg: '#42bbf3' },
-            '&:active': { bg: 'rgba(140, 151, 236, 0.5)' },
+            color: '#fffdf5',
+            '&:hover': { bg: '#44b584' },
+            '&:active': { transform: 'translateY(2px) scale(0.96)', boxShadow: '0 1px 0 #1f6447' },
           }}
         >
-          <Image src='static/img/ui-upload-white.png' sx={{ width: 20, height: 20 }} />
+          <Image src='static/img/acnh/nook-camera.png' sx={{ width: 22, height: 22, objectFit: 'contain' }} />
           {i18next.t('screenshot_upload')}
         </Button>
       </Box>
@@ -1260,15 +1285,17 @@ function ConvertStep({ onClose }: { onClose: () => void }) {
           variant='primary'
           onClick={onClose}
           sx={{
-            bg: 'rgba(150, 150, 150, 0.5)',
-            px: 3,
+            bg: '#fffdf5',
+            border: '2px solid #e4d8bc',
+            boxShadow: '0 3px 0 #dfd2b5',
+            px: 4,
             py: 2,
-            borderRadius: 30,
+            borderRadius: 999,
             cursor: 'pointer',
             fontFamily: 'heading',
             fontSize: 2,
-            color: 'white',
-            '&:hover': { bg: 'rgba(150, 150, 150, 0.7)' },
+            color: '#5a4634',
+            '&:hover': { bg: '#f3ecd4' },
           }}
         >
           {i18next.t('cancel')}
@@ -1277,16 +1304,18 @@ function ConvertStep({ onClose }: { onClose: () => void }) {
           variant='primary'
           onClick={handleConvert}
           sx={{
-            bg: 'rgba(66, 187, 243, 0.9)',
-            px: 3,
+            bg: '#3da87a',
+            border: '2px solid #2c8a62',
+            boxShadow: '0 3px 0 #1f6447',
+            px: 4,
             py: 2,
-            borderRadius: 30,
+            borderRadius: 999,
             cursor: 'pointer',
             fontFamily: 'heading',
             fontSize: 2,
-            color: 'white',
-            '&:hover': { bg: '#42bbf3' },
-            '&:active': { bg: 'rgba(140, 151, 236, 0.5)' },
+            color: '#fffdf5',
+            '&:hover': { bg: '#44b584' },
+            '&:active': { transform: 'translateY(2px) scale(0.96)', boxShadow: '0 1px 0 #1f6447' },
           }}
         >
           {i18next.t('upgrade_convert')}
@@ -1316,7 +1345,7 @@ function RiverDirectionStep() {
     <>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={goToEntrypoint}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('wizard_river_direction')}</Heading>
@@ -1367,7 +1396,7 @@ function BaseMapGridStep({ layoutType, edgeTileRaster, onSelect, onBack }: BaseM
     <>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={onBack}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('wizard_choose_terrain')}</Heading>
@@ -1429,7 +1458,7 @@ function LegacyRiverDirectionStep({ onBack }: { onBack: () => void }) {
     <>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={() => { onBack(); }}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('wizard_choose_template')}</ Heading>
@@ -1460,7 +1489,7 @@ function PeninsulaSideStep({ onBack }: { onBack: () => void }) {
     <>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={() => { hidePositionSelector(); onBack(); }}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('wizard_peninsula_side')}</Heading>
@@ -1486,7 +1515,7 @@ function DockSideStep({ onBack }: { onBack: () => void }) {
     <>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={() => { hidePositionSelector(); onBack(); }}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('wizard_dock_side')}</Heading>
@@ -1515,7 +1544,7 @@ function IslandGridStep({ layoutType, layouts, onSelect, onBack }: IslandGridSte
     <>
       <Box sx={{position: 'absolute', left: 0, top: [1, 3]}}>
         <Button variant='icon' onClick={onBack}>
-          <Image src='static/img/back.png' />
+          <Image src='static/img/back.png' sx={{ width: 20, height: 20, objectFit: 'contain' }} />
         </Button>
       </Box>
       <Heading m={2} sx={{px: 4, textAlign: 'center'}}>{i18next.t('wizard_choose_island')}</Heading>
@@ -1602,42 +1631,53 @@ function EntryButton({ children, onClick, imageSrc, bgColor }: EntryButtonProps)
         flexDirection: 'column',
         alignItems: 'center',
         bg: 'transparent',
+        border: 'none',
+        borderRadius: 0,
+        boxShadow: 'none',
         width: ['100%', 300],
         maxWidth: 300,
         p: 0,
         m: [2, 2],
+        cursor: 'pointer',
         '&:hover': {
           bg: 'transparent',
         },
         '&:hover img': {
-          transform: 'scale(1.05)',
+          transform: 'scale(1.06)',
         },
         '&:hover > div:first-of-type': {
-          boxShadow: '2px 2px 5px 1px rgba(75, 59, 50, 0.3)',
+          borderColor: '#9bd2b7',
+          transform: 'translateY(-4px)',
+          boxShadow: '0 7px 0 #d8cab0, 0 12px 24px rgba(108, 84, 52, 0.16)',
         },
         '&:active': {
           bg: 'transparent',
+          transform: 'none',
+          boxShadow: 'none',
         },
         '&:active > div:first-of-type': {
-          boxShadow: '1px 1px 3px 1px rgba(75, 59, 50, 0.3)',
+          transform: 'translateY(1px) scale(0.97)',
+          boxShadow: '0 2px 0 #e2d6b9',
         },
       }}
     >
       <Box sx={{
         bg: bgColor,
-        borderRadius: 40,
+        border: '2.5px solid #e4d8bc',
+        borderRadius: 28,
         overflow: 'hidden',
         width: '100%',
-        transition: 'box-shadow 0.1s',
+        boxShadow: '0 4px 0 #e2d6b9',
+        transition: 'transform 220ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 180ms ease, border-color 150ms ease',
       }}>
         <Image src={imageSrc} sx={{
           width: '100%',
           display: 'block',
           aspectRatio: '514 / 303',
-          transition: 'transform 0.5s',
+          transition: 'transform 350ms cubic-bezier(.34, 1.56, .64, 1)',
         }} />
       </Box>
-      <Text sx={{ fontSize: [2, 3], fontWeight: 'bold', textAlign: 'center', fontFamily: 'heading', mt: [1, 2], color: 'text' }}>
+      <Text sx={{ fontSize: [2, 3], fontWeight: 'bold', textAlign: 'center', fontFamily: 'heading', mt: [2, 2], color: '#433223' }}>
         {children}
       </Text>
     </Button>

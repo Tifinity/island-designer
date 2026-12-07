@@ -1,12 +1,23 @@
 .ReactModal__Overlay {
-    opacity: 0;
-    transition: opacity 200ms ease-out;
+  opacity: 0;
+  backdrop-filter: blur(3px);
+  transition: opacity 220ms ease-out;
 }
 
-.ReactModal__Overlay--after-open{
-    opacity: 1;
+.ReactModal__Overlay--after-open {
+  opacity: 1;
 }
 
-.ReactModal__Overlay--before-close{
-    opacity: 0;
+.ReactModal__Overlay--before-close {
+  opacity: 0;
+}
+
+.ReactModal__Content {
+  animation: acnh-modal-pop 320ms cubic-bezier(.22, 1.24, .36, 1) backwards;
+}
+
+@keyframes acnh-modal-pop {
+  0% { opacity: 0; scale: 0.9; }
+  65% { opacity: 1; scale: 1.02; }
+  100% { opacity: 1; scale: 1; }
 }

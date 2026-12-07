@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 
-import { originalEditorUrl } from '../constants';
+import { imgPath, originalEditorUrl } from '../constants';
 import { emitter } from '../emitter';
 import { switchMapSlot } from '../load';
 import { getActiveMapSlot, mapSlots, readMapSlot } from '../mapSlots';
@@ -8,12 +8,26 @@ import { isEditorUiVisible } from './leftMenu';
 import { showToast } from './toast';
 import './mapSlotBar.scss';
 
+function createAcnhIcon(file: string, className = 'acnh-btn-icon') {
+  const img = document.createElement('img');
+  img.src = `${imgPath}acnh/${file}`;
+  img.alt = '';
+  img.className = className;
+  img.setAttribute('aria-hidden', 'true');
+  img.decoding = 'async';
+  return img;
+}
+
 export function initMapSlotBar(dock: HTMLElement) {
   const bar = document.createElement('nav');
   bar.className = 'map-slot-bar';
-  const label = document.createElement('span');
-  label.setAttribute('aria-hidden', 'true');
-  bar.append(label);
+  const labelWrap = document.createElement('span');
+  labelWrap.className = 'map-slot-bar__label';
+  labelWrap.setAttribute('aria-hidden', 'true');
+  const labelIcon = createAcnhIcon('town-island.png', 'map-slot-bar__icon');
+  const labelText = document.createElement('span');
+  labelWrap.append(labelIcon, labelText);
+  bar.append(labelWrap);
   let switching = false;
   let mapReady = false;
 
@@ -42,12 +56,16 @@ export function initMapSlotBar(dock: HTMLElement) {
   original.href = originalEditorUrl;
   original.target = '_blank';
   original.rel = 'noopener noreferrer';
+  const originalIcon = createAcnhIcon('leaf.png', 'original-tool-link__icon');
+  const originalText = document.createElement('span');
+  original.append(originalIcon, originalText);
   document.getElementById('app')?.append(original);
 
   function render() {
-    label.textContent = i18next.t('map_slots');
-    original.textContent = i18next.t('original_editor');
-    bar.setAttribute('aria-label', label.textContent);
+    const mapSlotsLabel = i18next.t('map_slots');
+    labelText.textContent = mapSlotsLabel;
+    originalText.textContent = i18next.t('original_editor');
+    bar.setAttribute('aria-label', mapSlotsLabel);
     bar.hidden = !mapReady || !isEditorUiVisible();
     original.hidden = bar.hidden;
     mapSlots.forEach((slot) => {
@@ -56,6 +74,7 @@ export function initMapSlotBar(dock: HTMLElement) {
       const active = slot === getActiveMapSlot();
       const exists = active || !!readMapSlot(slot);
       button.textContent = exists ? String(number) : `${number} +`;
+      button.dataset.empty = String(!exists);
       button.title = i18next.t(exists ? 'map_slot_number' : 'map_slot_new', { number });
       button.setAttribute('aria-label', button.title);
       button.setAttribute('aria-pressed', String(active));

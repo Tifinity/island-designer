@@ -124,14 +124,15 @@ function showSaveTutorial(): Promise<void> {
 
     const modal = document.createElement('div');
     Object.assign(modal.style, {
-      background: '#fffbf0',
-      borderRadius: '24px',
-      padding: '28px 32px',
+      background: '#fffdf5',
+      border: '2.5px solid #e4d8bc',
+      borderRadius: '26px',
+      padding: '26px 30px',
       maxWidth: '480px',
       minWidth: '300px',
       width: '80vw',
-      boxShadow: '0 8px 32px rgba(0,0,0,0.25)',
-      fontFamily: 'TTNorms, sans-serif',
+      boxShadow: '0 5px 0 #e2d6b9, 0 18px 46px rgba(74, 56, 34, 0.25)',
+      fontFamily: 'var(--acnh-font, "TTNorms", sans-serif)',
       textAlign: 'center',
     });
 
@@ -142,31 +143,32 @@ function showSaveTutorial(): Promise<void> {
       maxWidth: '420px',
       aspectRatio: '1082 / 439',
       marginBottom: '16px',
-      borderRadius: '12px',
+      borderRadius: '14px',
+      border: '2px solid #e4d8bc',
     });
 
     const title = document.createElement('div');
     title.textContent = i18next.t('save_tutorial_title');
     Object.assign(title.style, {
-      fontSize: '18px',
-      fontWeight: '700',
-      color: '#3d3d3d',
-      marginBottom: '14px',
+      fontSize: '19px',
+      fontWeight: '800',
+      color: '#433223',
+      marginBottom: '12px',
     });
 
     const desc = document.createElement('div');
     Object.assign(desc.style, {
       fontSize: '14px',
-      lineHeight: '1.5',
-      color: '#555',
+      lineHeight: '1.6',
+      color: '#5a4634',
       marginBottom: '20px',
     });
     const descText = document.createTextNode(i18next.t('save_tutorial_description') + ' ');
     const warning = document.createElement('span');
     warning.textContent = i18next.t('save_tutorial_warning');
     Object.assign(warning.style, {
-      fontWeight: '700',
-      color: '#1976D2',
+      fontWeight: '800',
+      color: '#a93c2d',
     });
     desc.appendChild(descText);
     desc.appendChild(warning);
@@ -174,14 +176,15 @@ function showSaveTutorial(): Promise<void> {
     const btn = document.createElement('button');
     btn.textContent = i18next.t('save_tutorial_ok');
     Object.assign(btn.style, {
-      background: 'rgba(66, 187, 243, 0.9)',
-      color: '#fff',
-      border: 'none',
-      borderRadius: '20px',
-      padding: '8px 32px',
+      background: '#3da87a',
+      color: '#fffdf5',
+      border: '2px solid #2c8a62',
+      boxShadow: '0 3px 0 #1f6447',
+      borderRadius: '999px',
+      padding: '9px 34px',
       fontSize: '15px',
-      fontWeight: '700',
-      fontFamily: 'TTNorms, sans-serif',
+      fontWeight: '800',
+      fontFamily: 'var(--acnh-font, "TTNorms", sans-serif)',
       cursor: 'pointer',
     });
 

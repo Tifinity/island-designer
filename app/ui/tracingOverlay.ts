@@ -1,4 +1,4 @@
-import { Group, Path, Point, Raster, Rectangle, Size, view } from 'paper';
+import { Color, Group, Path, Point, Raster, Rectangle, Size, view } from 'paper';
 import { createIncrementComponents, createVerticalIncrementControl } from './incrementControl';
 import { emitter } from '../emitter';
 import { colors } from '../colors';
@@ -168,8 +168,13 @@ function container(components) {
   });
 
   const padding = 13;
-  const backing = new Path.Rectangle(new Rectangle(new Point(0, 0), new Point(65, content.bounds.height + padding * 2)), new Size(30, 30));
-  backing.fillColor = colors.paper.color;
+  const backing = new Path.Rectangle(new Rectangle(new Point(0, 0), new Point(65, content.bounds.height + padding * 2)), new Size(28, 28));
+  backing.fillColor = new Color('#fffdf5');
+  backing.strokeColor = new Color('#e4d8bc');
+  backing.strokeWidth = 2;
+  backing.shadowColor = new Color(0.24, 0.36, 0.30, 0.20);
+  backing.shadowBlur = 12;
+  backing.shadowOffset = new Point(0, 4);
   backing.bounds.topCenter = new Point(0, -padding);
 
   const container = new Group();

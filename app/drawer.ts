@@ -206,33 +206,40 @@ export function drawer() {
   // let mainMenuButton = new paper.Path.Circle(new paper.Point(paper.view.center.x, 0), 40);
   // mainMenuButtonIcon.position = new paper.Point(paper.view.center.x, 20);
 
-  const mainMenuButton = new paper.Path.Circle(new paper.Point(30, 30), 24);
-  mainMenuButton.fillColor = colors.pink.color;
-  mainMenuButton.opacity = 0.00001;
-  const mainMenuButtonIcon = new paper.Group();
+  const mainMenuButton = new paper.Path.Circle(new paper.Point(30, 32), 23);
+  mainMenuButton.fillColor = new paper.Color('#fff3c9');
+  mainMenuButton.strokeColor = new paper.Color('#e4d8bc');
+  mainMenuButton.strokeWidth = 2;
+  mainMenuButton.shadowColor = new paper.Color(0.68, 0.50, 0.14, 0.22);
+  mainMenuButton.shadowBlur = 0;
+  mainMenuButton.shadowOffset = new paper.Point(0, 2);
+
+  const mainMenuButtonIcon = new paper.Raster('static/img/acnh/phone-case.png');
   mainMenuButtonIcon.applyMatrix = false;
-  mainMenuButtonIcon.position = new paper.Point(30, 30);
-  mainMenuButtonIcon.addChildren([
-    new paper.Path.Rectangle({ point: [-10, -10], size: [20, 4] }),
-    new paper.Path.Rectangle({ point: [-10, -2], size: [20, 4] }),
-    new paper.Path.Rectangle({ point: [-10, 6], size: [20, 4] }),
-  ]);
-  mainMenuButtonIcon.fillColor = colors.text.color;
+  mainMenuButtonIcon.position = new paper.Point(30, 32);
+  mainMenuButtonIcon.scaling = new paper.Point(0.25, 0.25);
   mainMenuButtonIcon.locked = true;
 
   mainMenuButtonRef = mainMenuButton;
   mainMenuButtonIconRef = mainMenuButtonIcon;
 
   mainMenuButton.onMouseEnter = function () {
-    mainMenuButton.tweenTo({ opacity: 1 }, 150);
-    mainMenuButtonIcon.tweenTo({ fillColor: colors.offWhite.color }, 150);
+    if (paper.view?.element) {
+      paper.view.element.style.cursor = 'pointer';
+    }
+    mainMenuButton.tweenTo({ fillColor: new paper.Color('#f7dc73'), strokeColor: new paper.Color('#d4961d') }, 140);
+    mainMenuButtonIcon.tweenTo({ scaling: new paper.Point(0.28, 0.28), rotation: -6 }, { duration: 150, easing: 'easeOutCubic' });
   };
   mainMenuButton.onMouseLeave = function () {
-    mainMenuButton.tweenTo({ opacity: 0.00001 }, 150);
-    mainMenuButtonIcon.tweenTo({ fillColor: colors.text.color }, 150);
+    if (paper.view?.element && paper.view.element.style.cursor === 'pointer') {
+      paper.view.element.style.cursor = '';
+    }
+    mainMenuButton.tweenTo({ fillColor: new paper.Color('#fff3c9'), strokeColor: new paper.Color('#e4d8bc') }, 140);
+    mainMenuButtonIcon.tweenTo({ scaling: new paper.Point(0.25, 0.25), rotation: 0 }, { duration: 150, easing: 'easeOutCubic' });
   };
   mainMenuButton.onMouseDown = function () {
-    mainMenuButtonIcon.fillColor = colors.yellow.color;
+    mainMenuButtonIcon.scaling = new paper.Point(0.22, 0.22);
+    mainMenuButton.fillColor = new paper.Color('#f2be42');
   };
   mainMenuButton.onMouseUp = function (event) {
     trackMainMenuAction('menu_open');

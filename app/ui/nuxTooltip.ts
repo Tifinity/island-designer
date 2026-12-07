@@ -1,6 +1,5 @@
 import paper from 'paper';
 import { Group, Path, Point, PointText, Rectangle, Size, view } from 'paper';
-import { colors } from '../colors';
 import { emitter } from '../emitter';
 
 const STORAGE_KEY = 'nux_dismissed';
@@ -48,7 +47,6 @@ const PADDING_Y = 8;
 const GAP = 8;
 const POINTER_WIDTH = 12;
 const POINTER_HEIGHT = 8;
-const CORNER_RADIUS = 8;
 const SCREEN_MARGIN = 8;
 const POINTER_MARGIN = 12;
 
@@ -63,15 +61,16 @@ export function showNuxTooltip(options: NuxTooltipOptions): paper.Group | null {
   // Create text items to measure content size
   const mainText = new PointText(new Point(0, 0));
   mainText.content = text;
-  mainText.fontFamily = 'TTNorms, sans-serif';
+  mainText.fontFamily = '"Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", "TTNorms", sans-serif';
   mainText.fontSize = 13;
-  mainText.fillColor = colors.white.color;
+  mainText.fontWeight = 'bold';
+  mainText.fillColor = new paper.Color('#433223');
 
   const dismissText = new PointText(new Point(0, 0));
   dismissText.content = 'tap to dismiss';
-  dismissText.fontFamily = 'TTNorms, sans-serif';
+  dismissText.fontFamily = '"Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", "TTNorms", sans-serif';
   dismissText.fontSize = 10;
-  dismissText.fillColor = colors.secondaryText.color;
+  dismissText.fillColor = new paper.Color('#8b7660');
 
   // Calculate background size from text measurements
   const contentWidth = Math.max(mainText.bounds.width, dismissText.bounds.width);
@@ -80,16 +79,21 @@ export function showNuxTooltip(options: NuxTooltipOptions): paper.Group | null {
   const bgWidth = contentWidth + PADDING_X * 2;
   const bgHeight = contentHeight + PADDING_Y * 2;
 
-  // Background rounded rectangle (positioned during layout)
+  // Background rounded rectangle (ACNH speech bubble)
   const background = new Path.Rectangle(
     new Rectangle(new Point(0, 0), new Size(bgWidth, bgHeight)),
-    new Size(CORNER_RADIUS, CORNER_RADIUS),
+    new Size(14, 14),
   );
-  background.fillColor = colors.text.color;
+  background.fillColor = new paper.Color('#fffdf5');
+  background.strokeColor = new paper.Color('#3da87a');
+  background.strokeWidth = 2;
+  background.shadowColor = new paper.Color(0.24, 0.36, 0.30, 0.22);
+  background.shadowBlur = 10;
+  background.shadowOffset = new Point(0, 3);
 
   // Pointer triangle (segments set during layout)
   const pointer = new Path();
-  pointer.fillColor = colors.text.color;
+  pointer.fillColor = new paper.Color('#3da87a');
 
   const group = new Group([background, mainText, dismissText, pointer]);
 

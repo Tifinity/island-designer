@@ -1,8 +1,18 @@
 import i18next from 'i18next';
 
 import { Blueprint, deleteBlueprint, readBlueprints, saveBlueprint } from '../blueprints';
+import { imgPath } from '../constants';
 import type { Region } from '../regionEdit';
 import { showToast } from './toast';
+
+function titleIcon(file: string) {
+  const img = document.createElement('img');
+  img.src = `${imgPath}acnh/${file}`;
+  img.alt = '';
+  img.className = 'blueprint-panel__title-icon';
+  img.setAttribute('aria-hidden', 'true');
+  return img;
+}
 
 export function createBlueprintPanel(getRegion: () => Region | null, load: (blueprint: Blueprint) => void) {
   const element = document.createElement('div');
@@ -15,9 +25,10 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
     element.replaceChildren();
   }
 
-  function button(label: string, onClick?: () => void) {
+  function button(label: string, onClick?: () => void, className?: string) {
     const item = document.createElement('button');
     item.type = 'button';
+    if (className) item.className = className;
     item.textContent = i18next.t(label);
     if (onClick) item.addEventListener('click', onClick);
     return item;
@@ -34,13 +45,14 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
     const heading = document.createElement('div');
     heading.className = 'blueprint-panel__header';
     const title = document.createElement('strong');
-    title.textContent = i18next.t('blueprint_library');
+    title.append(titleIcon('nook-diy-plus.png'), document.createTextNode(i18next.t('blueprint_library')));
     heading.append(title, button('blueprint_close', close));
     element.append(heading);
 
     const entries = readBlueprints();
     if (!entries.length) {
       const empty = document.createElement('p');
+      empty.className = 'blueprint-panel__empty';
       empty.textContent = i18next.t('blueprint_empty');
       element.append(empty);
       return;
@@ -58,7 +70,7 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
       const choose = button('blueprint_load', () => {
         close();
         load(blueprint);
-      });
+      }, 'acnh-panel-btn--primary');
       const labelOptions = { name: blueprint.name, interpolation: { escapeValue: false } };
       choose.setAttribute('aria-label', i18next.t('blueprint_load_named', labelOptions));
       const remove = button('blueprint_delete', () => {
@@ -69,7 +81,7 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
         }
         view = null;
         openLibrary();
-      });
+      }, 'acnh-panel-btn--danger');
       row.append(name, choose, remove);
       element.append(row);
     });
@@ -83,6 +95,13 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
     view = 'save';
     element.hidden = false;
     element.replaceChildren();
+    const heading = document.createElement('div');
+    heading.className = 'blueprint-panel__header';
+    const title = document.createElement('strong');
+    title.append(titleIcon('diy-recipe.png'), document.createTextNode(i18next.t('blueprint_save_region')));
+    heading.append(title, button('blueprint_close', close));
+    element.append(heading);
+
     const form = document.createElement('form');
     const label = document.createElement('label');
     label.textContent = i18next.t('blueprint_name');
@@ -94,7 +113,7 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
       if (event.key === 'Escape') close();
     });
     label.append(input);
-    const submit = button('blueprint_save');
+    const submit = button('blueprint_save', undefined, 'acnh-panel-btn--primary');
     submit.type = 'submit';
     const actions = document.createElement('div');
     actions.className = 'blueprint-panel__header';

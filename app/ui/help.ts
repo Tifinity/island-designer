@@ -19,17 +19,18 @@ export function showHelpMenu(isShown: boolean) {
 
     const helpText = new paper.PointText(new paper.Point(80, -10));
     helpText.justification = 'right';
-    helpText.fontSize = 16;
-    helpText.fontFamily = 'TTNorms, sans-serif';
-    helpText.fillColor = colors.oceanText.color;
+    helpText.fontSize = 15;
+    helpText.fontWeight = 'bold';
+    helpText.fontFamily = '"Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", "TTNorms", sans-serif';
+    helpText.fillColor = new paper.Color('#2c8a62');
     const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
     helpText.content = i18next.t('hotkey_tips1', { modifier: isMac ? 'cmd' : 'ctrl' });
 
     const helpText2 = new paper.PointText(new paper.Point(100, -10));
     helpText2.justification = 'left';
-    helpText2.fontSize = 16;
-    helpText2.fontFamily = 'TTNorms, sans-serif';
-    helpText2.fillColor = colors.text.color;
+    helpText2.fontSize = 15;
+    helpText2.fontFamily = '"Hiragino Maru Gothic ProN", "Yuanti SC", "PingFang SC", "TTNorms", sans-serif';
+    helpText2.fillColor = new paper.Color('#5a4634');
     helpText2.content = i18next.t('hotkey_tips2');
 
     const helpTextRaster = helpText.rasterize();

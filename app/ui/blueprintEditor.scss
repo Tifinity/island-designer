@@ -1,0 +1,145 @@
+.blueprint-editor {
+  box-sizing: border-box;
+  width: min(640px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 0;
+  overflow: auto;
+  border: 2px solid var(--acnh-line);
+  border-radius: 24px;
+  background: var(--acnh-surface);
+  color: var(--acnh-ink-strong);
+  box-shadow: var(--acnh-shadow-float);
+  font: 700 14px/1.4 var(--acnh-font);
+
+  &::backdrop {
+    background: rgba(24, 44, 35, .62);
+  }
+
+  form {
+    display: grid;
+    gap: 14px;
+    padding: clamp(12px, 4vw, 22px);
+    margin: 0;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed var(--acnh-line);
+  }
+
+  header img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  header span {
+    color: var(--acnh-muted);
+    white-space: nowrap;
+  }
+
+  label {
+    display: grid;
+    gap: 5px;
+  }
+
+  input, button {
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 6px 14px;
+    border: 2px solid var(--acnh-line);
+    border-radius: 14px;
+    color: inherit;
+    background: var(--acnh-surface);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--acnh-green-deep);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+
+    &:hover:not(:disabled):not([aria-pressed='true']) {
+      background: var(--acnh-surface-mint);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--acnh-bell-deep);
+      color: var(--acnh-bell-ink);
+      background: var(--acnh-bell-soft);
+    }
+
+    &[type='submit'] {
+      min-width: 84px;
+      border-color: var(--acnh-green-deep);
+      color: var(--acnh-surface);
+      background: var(--acnh-green-deep);
+
+      &:hover:not(:disabled):not([aria-pressed='true']) { background: var(--acnh-green-dark); }
+    }
+
+    &:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+  }
+
+  &__preview {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    height: clamp(140px, 44vh, 390px);
+    padding: 12px;
+    overflow: hidden;
+    border: 2px solid var(--acnh-line);
+    border-radius: 16px;
+    background: var(--acnh-surface-warm);
+  }
+
+  &__annotation {
+    fill: transparent;
+    stroke: #fff8a3;
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  &__tools, footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__tools button {
+    flex: 1;
+  }
+
+  footer {
+    justify-content: flex-end;
+    padding-top: 12px;
+    border-top: 2px dashed var(--acnh-line);
+  }
+
+  &__message {
+    margin: 0;
+    color: #9c392d;
+
+    &:empty { display: none; }
+  }
+}

@@ -6,6 +6,7 @@ import { getMapVersion, type MapVersion } from './mapState';
 import { pathDefinition } from './pathDefinition';
 import { styleDrawingPath } from './paint';
 import type { Region } from './regionEdit';
+import { mirrorConstructionType } from './tools/construction';
 import { getObjectDefinition } from './ui/createObject';
 
 type BlueprintObject = {
@@ -79,6 +80,46 @@ export function deleteBlueprint(id: string) {
   return writeBlueprints(readBlueprints().filter((entry) => entry.id !== id));
 }
 
+export function updateBlueprint(original: Blueprint, draft: Blueprint) {
+  const entries = readBlueprints();
+  const index = entries.findIndex(({ id }) => id === original.id);
+  if (index < 0 || JSON.stringify(entries[index]) !== JSON.stringify(original)) return false;
+  entries[index] = draft;
+  return writeBlueprints(entries);
+}
+
+export function mirrorBlueprint(blueprint: Blueprint, horizontal: boolean, vertical: boolean): Blueprint {
+  if (!horizontal && !vertical) return blueprint;
+  const { width, height } = blueprint;
+  const center = new paper.Point(width / 2, height / 2);
+  const paths = blueprint.paths.map(({ key, data }) => {
+    const path = new paper.CompoundPath({ pathData: data, insert: false, applyMatrix: true });
+    path.scale(horizontal ? -1 : 1, vertical ? -1 : 1, center);
+    return { key, data: path.pathData };
+  });
+  const objects = blueprint.objects.map((object) => {
+    const definition = getObjectDefinition(object);
+    if (!definition) return object;
+    const { category, type, x, y } = object;
+    const mirroredType = category === 'construction' ? mirrorConstructionType(type, horizontal, vertical) : type;
+    const size = getObjectDefinition({ category, type: mirroredType }).size;
+    const centerX = x + definition.size.width / 2;
+    const centerY = y + definition.size.height / 2;
+    return {
+      category,
+      type: mirroredType,
+      x: (horizontal ? width - centerX : centerX) - size.width / 2,
+      y: (vertical ? height - centerY : centerY) - size.height / 2,
+    };
+  });
+  const annotations = readAnnotations(blueprint.annotations, width, height).map((annotation) => ({
+    ...annotation,
+    x: horizontal ? width - annotation.x - annotation.width : annotation.x,
+    y: vertical ? height - annotation.y - annotation.height : annotation.y,
+  }));
+  return { ...blueprint, paths, objects, ...(blueprint.annotations && { annotations }) };
+}
+
 function mergeTerrain(paths: Map<string, paper.PathItem>) {
   return terrainKeys.reduce<paper.PathItem>((land, key) => {
     const part = paths.get(key);
@@ -107,8 +148,7 @@ function adaptTerrain(paths: Map<string, paper.PathItem>, bounds: paper.Rectangl
   }
 }
 
-export function restoreBlueprint(blueprint: Blueprint): Region {
-  const version = getMapVersion();
+export function restoreBlueprint(blueprint: Blueprint, version = getMapVersion()): Region {
   const bounds = new paper.Rectangle(0, 0, blueprint.width, blueprint.height);
   const slices = new Map<string, paper.PathItem>();
   blueprint.paths.forEach(({ key, data }) => {
@@ -120,7 +160,7 @@ export function restoreBlueprint(blueprint: Blueprint): Region {
     .filter(([, slice]) => !slice.isEmpty())
     .sort(([a], [b]) => getDrawingPriority(a, version) - getDrawingPriority(b, version))
     .map(([key, slice]) => {
-      styleDrawingPath(slice, key);
+      styleDrawingPath(slice, key, version);
       return { key, slice };
     });
   const objects = blueprint.objects.flatMap(({ category, type, x, y }) => {

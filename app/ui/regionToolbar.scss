@@ -299,3 +299,21 @@
     }
   }
 }
+
+.blueprint-panel {
+  width: min(360px, calc(100vw - 92px));
+
+  &__row {
+    flex-wrap: wrap;
+  }
+
+  &__name {
+    min-width: 75px;
+  }
+
+  &__row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}

@@ -308,6 +308,27 @@ export const constructionDisplayNames: Record<string, string> = {
   bridgeIconTRBL3: 'Bridge', bridgeIconTRBL4: 'Bridge', bridgeIconTRBL5: 'Bridge',
 };
 
+export function mirrorConstructionType(type: string, horizontal: boolean, vertical: boolean) {
+  const stairs = /^(stairs(?:Icon|Stone|Wood))(Up|Down|Left|Right)$/.exec(type);
+  if (stairs) {
+    const [, prefix, direction] = stairs;
+    const mirrored = {
+      Up: vertical ? 'Down' : 'Up',
+      Down: vertical ? 'Up' : 'Down',
+      Left: horizontal ? 'Right' : 'Left',
+      Right: horizontal ? 'Left' : 'Right',
+    };
+    return prefix + mirrored[direction];
+  }
+  if (horizontal && type === 'rampSprite') return 'stairsStoneLeft';
+  const bridge = /^(bridge(?:Icon|Stone|Wood))(TLBR|TRBL)([345]?)$/.exec(type);
+  if (bridge && horizontal !== vertical) {
+    const [, prefix, diagonal, length] = bridge;
+    return prefix + (diagonal === 'TLBR' ? 'TRBL' : 'TLBR') + length;
+  }
+  return type;
+}
+
 export function initDefaults() {
   Object.keys(asyncConstructionDefinition.value).forEach((type) => {
     const def = asyncConstructionDefinition.value[type];

@@ -21,7 +21,7 @@ import { uniteCompoundPath } from './helpers/unitCompoundPath';
 import { layers } from './layers';
 import { colors } from './colors';
 import { isEdgeTilesVisible, getInnerDrawableBounds } from './ui/edgeTiles';
-import { isV2Map } from './mapState';
+import { getMapVersion } from './mapState';
 import { emitter } from './emitter';
 import { markWaterfallDirty } from './waterfall';
 import { appSettings } from './settings';
@@ -245,8 +245,8 @@ export function addPath(isAdd, path, colorKey) {
   }
 }
 
-export function styleDrawingPath(path: paper.PathItem, colorKey: string) {
-  const waterEffects = colorKey === 'water' && isV2Map() && appSettings.showWaterEffects;
+export function styleDrawingPath(path: paper.PathItem, colorKey: string, version = getMapVersion()) {
+  const waterEffects = colorKey === 'water' && version === 2 && appSettings.showWaterEffects;
   path.locked = true;
   path.fillColor = waterEffects ? colors.waterLevel1Overlay77.color : colors[colorKey].color;
   path.opacity = waterEffects ? 0.77 : 1;

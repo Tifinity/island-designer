@@ -29,7 +29,7 @@ export function createObjectIcon(objectDefinition) {
   return item;
 }
 
-export function createObjectBase(objectDefinition, itemData) {
+export function createObjectBase(objectDefinition, itemData, insert = true) {
   let item = createObjectIcon(objectDefinition);
   item.scaling = objectDefinition.scaling;
   if (objectDefinition.rotation) {
@@ -37,7 +37,7 @@ export function createObjectBase(objectDefinition, itemData) {
   }
 
   if (item.resolution) {
-    item = new paper.Group(item);
+    item = new paper.Group({ children: [item], insert });
   }
 
   if (objectDefinition.rotation != null) {
@@ -51,12 +51,13 @@ export function createObjectBase(objectDefinition, itemData) {
     item.position = new paper.Point(0, 0);
   }
 
-  const group = new paper.Group();
+  const group = new paper.Group({ insert });
 
-  const bound = new paper.Path.Rectangle(
-    new paper.Rectangle(new paper.Point(0, 0), objectDefinition.size),
-    new paper.Size(0.15, 0.15),
-  );
+  const bound = new paper.Path.Rectangle({
+    rectangle: new paper.Rectangle(new paper.Point(0, 0), objectDefinition.size),
+    radius: new paper.Size(0.15, 0.15),
+    insert,
+  });
   bound.strokeColor = new paper.Color('white');
   bound.strokeColor.alpha = 0;
   bound.strokeWidth = 0.1;
@@ -75,19 +76,18 @@ export function createObjectBase(objectDefinition, itemData) {
   return group;
 }
 
-export function createObjectPreview(objectDefinition, itemData) {
-  layers.mapOverlayLayer.activate();
-  const group = createObjectBase(objectDefinition, itemData);
-  return group;
+function createObjectPreview(objectDefinition, itemData, insert) {
+  if (insert) layers.mapOverlayLayer.activate();
+  return createObjectBase(objectDefinition, itemData, insert);
 }
 
-export function createObjectPreviewAsync(objectData, callback) {
+export function createObjectPreviewAsync(objectData, callback, insert = true) {
   const def = getObjectDefinition(objectData);
   if (def && def.icon) {
-    callback(createObjectPreview(def, objectData));
+    callback(createObjectPreview(def, objectData, insert));
   } else if (def) {
     if (!def._onIconLoaded) def._onIconLoaded = [];
-    def._onIconLoaded.push(() => callback(createObjectPreview(def, objectData)));
+    def._onIconLoaded.push(() => callback(createObjectPreview(def, objectData, insert)));
     loadObjectAsset(objectData.category, objectData.type);
   }
 }

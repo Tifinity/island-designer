@@ -3,6 +3,7 @@ import i18next from 'i18next';
 import { Blueprint, deleteBlueprint, readBlueprints, saveBlueprint } from '../blueprints';
 import { imgPath } from '../constants';
 import type { Region } from '../regionEdit';
+import { openBlueprintEditor } from './blueprintEditor';
 import { showToast } from './toast';
 
 function titleIcon(file: string) {
@@ -18,8 +19,11 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
   const element = document.createElement('div');
   element.className = 'blueprint-panel';
   let view: 'save' | 'library' | null = null;
+  let closeEditor: (() => void) | undefined;
 
   function close() {
+    closeEditor?.();
+    closeEditor = undefined;
     view = null;
     element.hidden = true;
     element.replaceChildren();
@@ -40,6 +44,10 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
       return;
     }
     view = 'library';
+    renderLibrary();
+  }
+
+  function renderLibrary(focusedId?: string) {
     element.hidden = false;
     element.replaceChildren();
     const heading = document.createElement('div');
@@ -73,17 +81,26 @@ export function createBlueprintPanel(getRegion: () => Region | null, load: (blue
       }, 'acnh-panel-btn--primary');
       const labelOptions = { name: blueprint.name, interpolation: { escapeValue: false } };
       choose.setAttribute('aria-label', i18next.t('blueprint_load_named', labelOptions));
+      const edit = button('blueprint_edit', () => {
+        closeEditor = openBlueprintEditor(blueprint, () => {
+          if (view === 'library') renderLibrary(blueprint.id);
+        });
+      });
+      edit.setAttribute('aria-label', i18next.t('blueprint_edit_named', labelOptions));
       const remove = button('blueprint_delete', () => {
         if (!window.confirm(i18next.t('blueprint_confirm_delete', labelOptions))) return;
         if (!deleteBlueprint(blueprint.id)) {
           showToast(i18next.t('blueprint_storage_error'));
           return;
         }
-        view = null;
-        openLibrary();
+        renderLibrary();
       }, 'acnh-panel-btn--danger');
-      row.append(name, choose, remove);
+      const actions = document.createElement('div');
+      actions.className = 'blueprint-panel__row-actions';
+      actions.append(choose, edit, remove);
+      row.append(name, actions);
       element.append(row);
+      if (focusedId === blueprint.id) edit.focus();
     });
   }
 
